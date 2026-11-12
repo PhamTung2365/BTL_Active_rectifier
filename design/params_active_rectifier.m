@@ -26,18 +26,22 @@ Kp_i = cosd(Ac)/abs(Gc);                              % ~31.37
 Kr_i = tand(-Ac)*Kp_i*(wc_i^2 - w0^2)/wc_i;           % ~1.093e4
 wrc  = pi;                                            % PR khong ly tuong (+/-0.5 Hz)
 
-%% 3. Vong dien ap - PI + notch 100 Hz
-Kv     = Vm/(2*C*Vdc);                                % G_vi(s) = Kv/s  (176.8)
-zeta_v = 0.707;  wn_v = 2*pi*10;
-Kp_v   = 2*zeta_v*wn_v/Kv;                            % ~0.503 A/V
-Ki_v   = wn_v^2/Kv;                                   % ~22.33 A/(V.s)
+%% 3. Vong dien ap - PI + notch 100 Hz (muc 9.3.3 giao trinh, (9.88)-(9.90))
+Kv     = Vm/(2*C*Vdc);                                % tai cong suat khong doi: G = Kv/s (176.8)
+me     = Vm/Vdc;                                      % 0.778
+Kv_b   = me*R_load/4;                                 % tai tro: G = Kv_b/(Tv s + 1), 15.56 Ohm
+Tv     = R_load*C/2;                                  % 88 ms
+Tov    = 0.025;                                       % hang so thoi gian vong kin (> 0,01 s; khong notch -> H3 < 4%)
+Kp_v   = Tv/(Tov*Kv_b);                               % ~0.226 A/V
+Ti_v   = Tv;                                          % 88 ms
+Ki_v   = Kp_v/Ti_v;                                   % ~2.571 A/(V.s)
 Im_max = 20;                                          % A - gioi han bien do dong dat
-wN     = 2*w0;  Q_N = 1;                              % notch 100 Hz
+wN     = 2*w0;  Q_N = 1;                              % notch 100 Hz (chi dung cho cau truc mo rong)
 
 %% 4. SOGI-PLL
 k_sogi = sqrt(2);
-zeta_p = 0.707;  wn_p = 2*pi*20;
-Kp_pll = 2*zeta_p*wn_p/Vm;                            % ~0.571 (dau vao e_q chua chuan hoa)
+zeta_p = 0.71;  wn_p = 2*pi*20;                       % (9.102)-(9.103)
+Kp_pll = 2*zeta_p*wn_p/Vm;                            % ~0.574 (dau vao e_q chua chuan hoa)
 Ki_pll = wn_p^2/Vm;                                   % ~50.76
 
 %% 5. Khoi dong (goi y cho mo phong)
@@ -58,7 +62,7 @@ if exist('tf', 'file')
     figure; margin(G_PR*G_iv*G_del); title('Vong dong: PR * G_{iv} * e^{-sT_d}');
     G_PI  = Kp_v + Ki_v/s;
     G_N   = (s^2 + wN^2)/(s^2 + wN/Q_N*s + wN^2);
-    figure; margin(G_PI*G_N*Kv/s); title('Vong ap: PI * Notch * K_v/s');
+    figure; margin(G_PI*Kv/s); title('Vong ap: PI * K_v/s');
     % Tinh roi rac hoa Tustin (goi y Phan 5):
     % opt = c2dOptions('Method','tustin','PrewarpFrequency',w0);
     % G_PRz = c2d(G_PRn, Ts, opt);

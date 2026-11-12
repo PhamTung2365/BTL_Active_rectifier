@@ -5,3 +5,14 @@ slides/
 # Python
 __pycache__/
 *.pyc
+
+# MATLAB
+simulation/*.mat
+simulation/*.slxc
+simulation/slprj/
+
+# Office lock
+~$*
+
+# Log mo phong
+*.log

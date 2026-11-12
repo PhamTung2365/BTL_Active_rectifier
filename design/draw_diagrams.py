@@ -74,9 +74,9 @@ with schemdraw.Drawing(show=False) as d:
 # =====================================================================
 # 2) SO DO CAU TRUC DIEU KHIEN (matplotlib)
 # =====================================================================
-fig, ax = plt.subplots(figsize=(15, 6.6))
-ax.set_xlim(0, 150); ax.set_ylim(0, 66); ax.axis("off")
 C_BOX = "#fdf3e7"; C_EDGE = "#b5452f"; C_SIG = "#222222"; C_PLL = "#e8f1fb"; C_PLLE = "#2f6db5"
+C_NEW = "#e6f4e6"; C_NEWE = "#2e7d32"   # khoi bo sung (cau truc cai tien)
+ax = None
 
 
 def box(x, y, w, h, text, fc=C_BOX, ec=C_EDGE, fs=11):
@@ -111,71 +111,86 @@ def line(pts, color=C_SIG):
     ax.plot(xs, ys, color=color, lw=1.3)
 
 
-Y = 44          # truc tin hieu chinh
-r = 1.6
-# vong ap
-ax.text(1.5, Y + 1.2, "$v_{dc}^*$", fontsize=14, ha="left", va="bottom")
-summ(10, Y); ax.text(10 - 3.2, Y + 1.2, "+", fontsize=11); ax.text(10 + 0.4, Y - 4.0, "−", fontsize=12)
-arrow((3, Y), (10 - r, Y))
-b_pi = box(21.5, Y, 12, 7.5, "ĐC điện áp PI\n(anti-windup)\n$K_p+K_i/s$", fs=10)
-arrow((10 + r, Y), (b_pi[0], Y), "$e_v$", dy=0.6)
-b_lim = box(33.5, Y, 6, 5.5, "", fs=9)
-line([(31.3, Y - 1.8), (32.5, Y - 1.8), (34.5, Y + 1.8), (35.7, Y + 1.8)])
-ax.text(33.5, Y + 3.5, "giới hạn", fontsize=8.5, ha="center")
-arrow((b_pi[1], Y), (b_lim[0], Y))
-mult(44, Y)
-arrow((b_lim[1], Y), (44 - r, Y), "$I_m^*$", dy=0.6)
-# vong dong
-summ(54, Y); ax.text(54 - 3.2, Y + 1.2, "+", fontsize=11); ax.text(54 + 0.4, Y - 4.0, "−", fontsize=12)
-arrow((44 + r, Y), (54 - r, Y), "$i_s^*$", dy=0.6)
-b_pr = box(66, Y, 12, 7, "ĐC dòng điện PR\n$K_p+\\dfrac{K_r s}{s^2+\\omega_0^2}$", fs=10)
-arrow((54 + r, Y), (b_pr[0], Y), "$e_i$", dy=0.6)
-summ(80, Y); ax.text(80 + 1.2, Y + 2.0, "+", fontsize=11); ax.text(80 - 3.3, Y + 1.0, "−", fontsize=12)
-arrow((b_pr[1], Y), (80 - r, Y), "$u_L^*$", dy=0.6)
-b_div = box(90, Y, 5, 5, "÷", fs=16)
-arrow((80 + r, Y), (b_div[0], Y), "$u_s^*$", dy=0.6)
-b_pwm = box(101, Y, 10, 6, "PWM\nđơn cực\n$f_s$ = 20 kHz", fs=10)
-arrow((b_div[1], Y), (b_pwm[0], Y), "$m$", dy=0.6)
-b_pc = box(125, Y, 22, 16, "MẠCH LỰC\nCầu H 1 pha (4 IGBT)\n$L$ = 5 mH, $r_L$ = 0.1 Ω\n$C_{dc}$ = 2200 µF\nLưới 220 V/50 Hz",
-           fc="#eeeeee", ec="#555555", fs=10.5)
-arrow((b_pwm[1], Y), (b_pc[0], Y), "$S_1..S_4$", dy=0.6)
-# feedforward e_n vao bo cong u_s*
-line([(80, 60), (80, Y + r + 0.05)]); arrow((80, 60.5), (80, Y + r))
-ax.text(80.8, 57, "$e_n$ (feedforward)", fontsize=11, ha="left")
-line([(80, 60.5), (140, 60.5), (140, Y + 8)])
-ax.text(141, 57, "đo $e_n$", fontsize=10, ha="left", color="#555")
-# v_dc do ve -> chia
-line([(90, 26), (90, Y - 2.5)]); arrow((90, 26), (90, Y - 2.5))
-ax.text(90.8, 30, "$v_{dc}$", fontsize=12)
-# phan hoi dong i_s
-yi = 33
-line([(128, Y - 8), (128, yi), (54, yi)]); arrow((54, yi), (54, Y - r))
-ax.text(100, yi + 0.6, "$i_s$ (đo dòng lưới)", fontsize=11, ha="center")
-# phan hoi v_dc qua notch
-yv = 22
-line([(122, Y - 8), (122, yv), (26, yv)])
-line([(90, yv), (90, 26)])
-ax.plot(90, yv, "o", color=C_SIG, ms=4)
-b_nf = box(20, yv, 12, 6, "Notch 100 Hz\n$\\dfrac{s^2+\\omega_N^2}{s^2+\\frac{\\omega_N}{Q}s+\\omega_N^2}$", fs=9.5)
-arrow((26, yv), (b_nf[1], yv))
-line([(b_nf[0], yv), (10, yv)]); arrow((10, yv), (10, Y - r))
-ax.text(108, yv + 0.6, "$v_{dc}$ (đo điện áp bus DC)", fontsize=11, ha="center")
-# SOGI-PLL
-yp = 8
-b_pll = box(87, yp, 50, 9, "SOGI-PLL\n$e_n\\ \\rightarrow$ SOGI $(v', qv')$ → Park → $e_q$ → PI → $\\omega$ → $\\int$ → $\\hat\\theta$",
-            fc=C_PLL, ec=C_PLLE, fs=10)
-line([(134, Y - 8), (134, yp), (b_pll[1], yp)]); arrow((134, yp), (b_pll[1], yp))
-ax.text(135, yp + 1, "$e_n$", fontsize=12)
-b_sin = box(50, yp, 7, 5, "sin(·)", fc=C_PLL, ec=C_PLLE, fs=11)
-arrow((b_pll[0], yp), (b_sin[1], yp), "$\\hat\\theta$", dy=0.6)
-line([(b_sin[0], yp), (44, yp)]); arrow((44, yp), (44, Y - r))
-ax.text(44.8, 14, "$\\sin\\hat\\theta$", fontsize=12)
-# chu thich vong
-ax.add_patch(FancyBboxPatch((4.5, 36.5), 33, 14.5, boxstyle="round,pad=0.3", fc="none", ec="#999", ls="--", lw=1))
-ax.text(5.5, 52.3, "Mạch vòng điện áp (ngoài) ~ 15 Hz", fontsize=10, color="#666")
-ax.add_patch(FancyBboxPatch((49, 36.5), 46, 14.5, boxstyle="round,pad=0.3", fc="none", ec="#999", ls="--", lw=1))
-ax.text(50, 52.3, "Mạch vòng dòng điện (trong) ~ 1 kHz", fontsize=10, color="#666")
-fig.tight_layout()
-fig.savefig(os.path.join(FIG, "fig_control_structure.png"), dpi=170)
-fig.savefig(os.path.join(FIG, "fig_control_structure.svg"))
+def draw_structure(imp, fname):
+    """imp = False: cau truc bai giang; True: them Notch 100 Hz + feedforward e_n."""
+    global ax
+    fig, ax = plt.subplots(figsize=(15, 6.6))
+    ax.set_xlim(0, 150); ax.set_ylim(0, 66); ax.axis("off")
+    Y = 44          # truc tin hieu chinh
+    r = 1.6
+    # vong ap
+    ax.text(1.5, Y + 1.2, "$v_{dc}^*$", fontsize=14, ha="left", va="bottom")
+    summ(10, Y); ax.text(10 - 3.2, Y + 1.2, "+", fontsize=11); ax.text(10 + 0.4, Y - 4.0, "−", fontsize=12)
+    arrow((3, Y), (10 - r, Y))
+    b_pi = box(21.5, Y, 12, 7.5, "ĐC điện áp PI\n(anti-windup)\n$K_p+K_i/s$", fs=10)
+    arrow((10 + r, Y), (b_pi[0], Y), "$e_v$", dy=0.6)
+    b_lim = box(33.5, Y, 6, 5.5, "", fs=9)
+    line([(31.3, Y - 1.8), (32.5, Y - 1.8), (34.5, Y + 1.8), (35.7, Y + 1.8)])
+    ax.text(33.5, Y + 3.5, "giới hạn", fontsize=8.5, ha="center")
+    arrow((b_pi[1], Y), (b_lim[0], Y))
+    mult(44, Y)
+    arrow((b_lim[1], Y), (44 - r, Y), "$I_m^*$", dy=0.6)
+    # vong dong
+    summ(54, Y); ax.text(54 - 3.2, Y + 1.2, "+", fontsize=11); ax.text(54 + 0.4, Y - 4.0, "−", fontsize=12)
+    arrow((44 + r, Y), (54 - r, Y), "$i_s^*$", dy=0.6)
+    b_pr = box(66, Y, 12, 7, "ĐC dòng điện PR\n$K_p+\\dfrac{K_r s}{s^2+\\omega_0^2}$", fs=10)
+    arrow((54 + r, Y), (b_pr[0], Y), "$e_i$", dy=0.6)
+    if imp:
+        # u_s* = e_n - u_L* (feedforward dien ap luoi)
+        summ(79, Y); ax.text(79 - 3.4, Y - 3.6, "−", fontsize=12); ax.text(79 + 0.5, Y + 1.8, "+", fontsize=11)
+        b_neg = (79 - r, 79 + r, Y - r, Y + r)
+        line([(131, Y + 8), (131, 59), (79, 59)], color=C_NEWE); arrow((79, 59), (79, Y + r), color=C_NEWE)
+        ax.text(105, 59.6, "feedforward $e_n$", fontsize=11, ha="center", color=C_NEWE)
+    else:
+        b_neg = box(79, Y, 4.5, 5, "−1", fs=12)     # dao dau (quy uoc i_s di tu luoi vao cau)
+    arrow((b_pr[1], Y), (b_neg[0], Y), "$u_L^*$", dy=0.6)
+    b_div = box(90, Y, 5, 5, "÷", fs=16)
+    arrow((b_neg[1], Y), (b_div[0], Y), "$u_s^*$", dy=0.6)
+    b_pwm = box(101, Y, 10, 6, "PWM\nđơn cực\n$f_s$ = 20 kHz", fs=10)
+    arrow((b_div[1], Y), (b_pwm[0], Y), "$m$", dy=0.6)
+    b_pc = box(125, Y, 22, 16, "MẠCH LỰC\nCầu H 1 pha (4 IGBT)\n$L$ = 5 mH, $r_L$ = 0.1 Ω\n$C_{dc}$ = 2200 µF\nLưới 220 V/50 Hz",
+               fc="#eeeeee", ec="#555555", fs=10.5)
+    arrow((b_pwm[1], Y), (b_pc[0], Y), "$S_1..S_4$", dy=0.6)
+    # v_dc do ve -> chia
+    line([(90, 26), (90, Y - 2.5)]); arrow((90, 26), (90, Y - 2.5))
+    ax.text(90.8, 30, "$v_{dc}$", fontsize=12)
+    # phan hoi dong i_s
+    yi = 33
+    line([(128, Y - 8), (128, yi), (54, yi)]); arrow((54, yi), (54, Y - r))
+    ax.text(100, yi + 0.6, "$i_s$ (đo dòng lưới)", fontsize=11, ha="center")
+    # phan hoi v_dc (cau truc bai giang: chua co notch)
+    yv = 22
+    line([(122, Y - 8), (122, yv), (10, yv)])
+    line([(90, yv), (90, 26)])
+    ax.plot(90, yv, "o", color=C_SIG, ms=4)
+    if imp:
+        b_n = box(10, 30, 10, 5, "Notch 100 Hz", fc=C_NEW, ec=C_NEWE, fs=9.5)
+        arrow((10, yv), (10, b_n[2])); arrow((10, b_n[3]), (10, Y - r))
+        ax.text(11, 34.2, "$v_{dc,f}$", fontsize=11)
+    else:
+        arrow((10, yv), (10, Y - r))
+    ax.text(108, yv + 0.6, "$v_{dc}$ (đo điện áp bus DC)", fontsize=11, ha="center")
+    # SOGI-PLL
+    yp = 8
+    b_pll = box(87, yp, 50, 9, "SOGI-PLL\n$e_n\\ \\rightarrow$ SOGI $(v', qv')$ → Park → $e_q$ → PI → $\\omega$ → $\\int$ → $\\hat\\theta$",
+                fc=C_PLL, ec=C_PLLE, fs=10)
+    line([(134, Y - 8), (134, yp), (b_pll[1], yp)]); arrow((134, yp), (b_pll[1], yp))
+    ax.text(135, yp + 1, "$e_n$", fontsize=12)
+    b_sin = box(50, yp, 7, 5, "sin(·)", fc=C_PLL, ec=C_PLLE, fs=11)
+    arrow((b_pll[0], yp), (b_sin[1], yp), "$\\hat\\theta$", dy=0.6)
+    line([(b_sin[0], yp), (44, yp)]); arrow((44, yp), (44, Y - r))
+    ax.text(44.8, 14, "$\\sin\\hat\\theta$", fontsize=12)
+    # chu thich vong
+    ax.add_patch(FancyBboxPatch((4.5, 36.5), 33, 14.5, boxstyle="round,pad=0.3", fc="none", ec="#999", ls="--", lw=1))
+    ax.text(5.5, 52.3, "Mạch vòng điện áp (ngoài) ~ " + ("10,5 Hz" if imp else "6,4 Hz"), fontsize=10, color="#666")
+    ax.add_patch(FancyBboxPatch((49, 36.5), 46, 14.5, boxstyle="round,pad=0.3", fc="none", ec="#999", ls="--", lw=1))
+    ax.text(50, 52.3, "Mạch vòng dòng điện (trong) ~ 1 kHz", fontsize=10, color="#666")
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG, fname + ".png"), dpi=170)
+    fig.savefig(os.path.join(FIG, fname + ".svg"))
+    plt.close(fig)
+
+
+draw_structure(False, "fig_control_structure")
+draw_structure(True, "fig_control_structure_imp")
 print("OK")
