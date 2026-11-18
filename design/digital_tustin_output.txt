@@ -1,0 +1,39 @@
+============================================================================
+PHAN 5 - DIEU KHIEN SO, TUSTIN s = (2/Ts)(z-1)/(z+1), Ts = 50 us, K = 2/Ts = 40000
+============================================================================
+Dieu kien Bang 3.1 (Tustin can f_s/f > 10):
+  vong dong f_c : f =  1000.0 Hz -> f_s/f =     20
+  PR / SOGI f_1 : f =    50.0 Hz -> f_s/f =    400
+  PLL f_n       : f =    20.0 Hz -> f_s/f =   1000
+  vong ap f_n   : f =     4.5 Hz -> f_s/f =   4444
+
+1. PI ap: Kp = 0.2262 A/V, Ki = 4.5223 A/(V s)  (xi = 0.707, fn = 4.5 Hz)
+   I*(k) = I*(k-1) + 0.2262736 e(k) -0.2260475 e(k-1)   (gioi han 0..20 A, luu gia tri da gioi han)
+
+2. PR: Kp = 31.368, Kr = 10930.8 (= 2 K_ir w_PRc, K_ir = 1739.7), w_rc = pi
+   Khau cong huong: b = [0.2732094, 0, -0.2732094], a = [1, -1.999439, 0.9996859]
+   Ca PR          : b = [31.64085, -62.71769, 31.08458], a = [1, -1.999439, 0.9996859]
+   Cuc: |z| = 0.9998429, tan so cong huong so = 49.9965 Hz (warping -0.0035 Hz)
+   |C| tai 50 Hz: so 1771.0, lien tuc 1771.1; dinh so tai 49.9990 Hz
+
+3. SOGI (k = 1.4142): D(z) b = [0.01098452, 0, -0.01098452], a = [1, -1.977787, 0.978031]
+                    Q(z) b = [8.627224e-05, 0.0001725445, 8.627224e-05]
+   Tai 50 Hz: D = 1.00000 /-0.0017 deg, Q = 0.99998 /-90.0017 deg
+
+4. PLL: Kp = 178.44, Ki = 15791.4;  PI Tustin + NCO theta(k) = theta(k-1) + Ts/2 (w(k) + w(k-1))
+
+5. HE SO DA CHUAN HOA (heso = K * IN_max / OUT_max)
+   PI ap : heso_P = Kp Udc_b/I_b = 5.6540; heso_I = Ki Ts Udc_b/I_b = 5.6529e-03 (dung heso_I/2 (e_k + e_k-1))
+   PR    : b = [1.40626, -2.787453, 1.381537] (nhan I_b/U_b), a giu nguyen
+   PLL   : heso_P = Kp/(2 pi F_b) = 0.2840; heso_I = Ki Ts/(2 pi F_b) = 1.2566e-03
+   Khoi chia: m = u_s,pu (U_b/Udc_b) / u_dc,pu, U_b/Udc_b = 0.90;  TBPRD = 2500
+
+6. ON DINH MIEN z (doi tuong ZOH - mo hinh chinh xac cua doi tuong co mau, tre tinh toan z^-1)
+   Vong dong lien tuc, tre 1,5Ts   : fc =  1000.1 Hz, PM =  60.0 deg, GM =  10.4 dB
+   Vong dong so (PR Tustin)        : fc =  1004.2 Hz, PM =  59.9 deg, GM =  10.0 dB
+   Cuc kin vong dong: [0.9906 +0.01307j 0.9906 -0.01307j 0.50862+0.24055j 0.50862-0.24055j]; max|z| = 0.99068
+   Vong ap so, 100% tai            : fc =    6.77 Hz, PM =  79.4 deg, GM =  46.6 dB
+   Vong ap so, 50% tai             : fc =    6.92 Hz, PM =  72.3 deg, GM =  46.6 dB
+   Vong ap so, P = const           : fc =    6.97 Hz, PM =  65.0 deg, GM =  46.6 dB
+   PLL lien tuc                    : fc =   31.17 Hz, PM =  65.7 deg
+   PLL so (PI + NCO Tustin, tre z^-1): fc =   31.17 Hz, PM =  65.1 deg

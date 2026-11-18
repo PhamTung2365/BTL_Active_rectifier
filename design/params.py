@@ -28,13 +28,15 @@ Kp_i = np.cos(Ac * deg) / abs(_Gc)
 Kr_i = np.tan(-Ac * deg) * Kp_i * (wc_i**2 - w0**2) / wc_i
 wrc = np.pi
 
-# Vong ap - PI (muc 9.3.3 giao trinh: Ti = hang so thoi gian doi tuong, Tov = 25 ms); notch chi dung khi mo rong
-Kv = Vm / (2 * C * Vdc)                 # doi tuong khi tai cong suat khong doi: Kv/s
+# Vong ap - PI gan cuc theo bai giang (Control of DC_AC tr. 26-27): doi tuong Kv/s, Kv = (E/2)/(C Vdc)
+Kv = Vm / (2 * C * Vdc)
 me = Vm / Vdc
-Kv_b, Tv = me * R_load / 4, R_load * C / 2   # doi tuong tai tro: Kv_b/(Tv s + 1)
-Tov = 0.025                              # cau truc bai giang (chua co notch): H3 < 4%
-Kp_v = Tv / (Tov * Kv_b)
-Ki_v = Kp_v / Tv
+Kv_b, Tv = me * R_load / 4, R_load * C / 2   # doi tuong tai tro (de kiem tra): Kv_b/(Tv s + 1)
+xi_v, fn_v = 0.707, 4.5
+wn_v = 2 * np.pi * fn_v
+Kp_v = 2 * xi_v * wn_v / Kv              # 0.226 A/V
+Ki_v = wn_v**2 / Kv                      # 4.52 A/(V.s)
+Tov = Kp_v / Ki_v                        # (ten bien cu, = Ti)
 Im_max = 20.0
 wN, Q_N = 2 * w0, 1.0
 

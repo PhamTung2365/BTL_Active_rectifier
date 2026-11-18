@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 """
 Dung lai slide Phan 1-5 (+ phu luc) cho "Active Rectifier.pptx" theo giao trinh
-"Mo hinh hoa va dieu khien DTCS" (chuong 9) -> xuat ra "Active Rectifier_v2.pptx".
+"Mo hinh hoa va dieu khien DTCS" (chuong 9) -> xuat ra "Active Rectifier_v3.pptx".
+Ban v6: dung cau truc cua bai giang (Chap 4, Hinh 5.15): PI ap -> x sin -> PR -> u_s* -> chia u_dc -> PWM,
+khong Notch, khong feedforward (T_ov = 25 ms). Dau ra bo PR la u_s*.
 File goc KHONG bi sua.
 
 Chay:  python build_slides.py
@@ -25,7 +27,7 @@ import slides_part5
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(HERE)
 SRC = os.path.join(PROJ, "Active Rectifier.pptx")
-OUT = os.path.join(PROJ, "Active Rectifier_v2.pptx")
+OUT = os.path.join(PROJ, "Active Rectifier_v6.pptx")
 SCR = os.environ.get("SCRATCH", os.path.join(PROJ, "_build"))
 WORK = os.path.join(SCR, "build_deck")
 PREV = os.path.join(SCR, "preview")
@@ -57,7 +59,8 @@ def wr(p, s):
 # ---------------------------------------------------------------------
 new_files = []
 after = "slide11.xml"
-N_NEW = 3 + 1 + 8 + 14 + 5   # Phan 3 (PLL, bang, kiem tra) + han che + Phan 4 + Phan 5 + phu luc A, B, E, F, G
+N_NEW = 3 + 10 + 15 + 2 + 3   # Phan 3 (PLL, bang, kiem tra) + Phan 4 + Phan 5 + ket luan, tai lieu + phu luc A, B-D, E
+#                                   + phu luc mo rong F..L
 for _ in range(N_NEW):
     out = subprocess.run([sys.executable, os.path.join(SKILL, "add_slide.py"), WORK, "slide5.xml", "--after", after],
                          capture_output=True, text=True, cwd=SKILL)
@@ -144,7 +147,7 @@ SLIDES = []        # (file, ham dung)
 
 
 def s_cau_truc(sb):
-    subtitle(sb, "Cấu trúc điều khiển hai mạch vòng (theo bài giảng, Hình 9.27 – giáo trình)")
+    subtitle(sb, "Cấu trúc điều khiển hai mạch vòng (bài giảng Chương 4, Hình 5.15)")
     png, ar = fig_png("fig_control_structure.png")
     w = 12.4; h = w / ar
     if h > 5.25:
@@ -158,20 +161,16 @@ def s_chuc_nang(sb):
         [T("Khối"), T("Chức năng"), T("Ghi chú thiết kế")],
         [T("ĐC điện áp PI"), P([("m", r"u_{dc}^*-u_{dc}"), ("t", " → biên độ dòng đặt "), ("m", "I_m^*")]),
          P([("t", "Giới hạn "), ("m", r"0\le I_m^*\le 20\ \mathrm{A}"), ("t", ", chống bão hòa tích phân")])],
-        [T("SOGI-PLL"), P([("t", "Ước lượng góc pha "), ("m", r"\hat\theta"), ("t", " và tần số lưới")]),
-         T("Hệ 1 pha: SOGI tạo điện áp trực giao (mục 9.4.2)")],
-        [P([("m", r"I_m^*\sin\hat\theta")]), P([("t", "Tạo dòng đặt "), ("m", "i_s^*"), ("t", " đồng pha "), ("m", "e_n")]),
-         T("Hệ số công suất ≈ 1")],
-        [T("ĐC dòng điện PR"), T("Bám dòng sin 50 Hz, sai lệch tĩnh bằng 0"),
-         P([("t", "Khuếch đại vô cùng tại "), ("m", r"\omega_1"), ("t", " (9.53)")])],
-        [T("Đảo dấu, chuẩn hóa"), P([("m", r"u_s^*=-u_L^*,\ m=u_s^*/u_{dc}")]),
-         T("Do chiều dòng từ lưới vào; PWM + cầu H có hệ số khuếch đại 1")],
+        [T("SOGI-PLL"), P([("t", "Góc pha "), ("m", r"\hat\theta"), ("t", " của lưới; "), ("m", r"i_s^*=I_m^*\sin\hat\theta")]),
+         T("Hệ 1 pha: SOGI tạo điện áp trực giao (mục 9.4.2); PF ≈ 1")],
+        [T("ĐC dòng điện PR"), P([("t", "Bám dòng sin 50 Hz; đầu ra là điện áp đặt "), ("m", "u_s^*"), ("t", " của cầu H")]),
+         P([("t", "Khuếch đại vô cùng tại "), ("m", r"\omega_1"), ("t", " ⇒ sai lệch tĩnh bằng 0, khử nhiễu "), ("m", "e_n")])],
+        [T("Khối chia"), P([("m", r"m=u_s^*/u_{dc}")]),
+         P([("t", "Tách vòng dòng khỏi biến động của "), ("m", "u_{dc}"), ("t", " (kể cả gợn 100 Hz)")])],
         [T("PWM đơn cực"), P([("t", "So sánh "), ("m", r"\pm m"), ("t", " với sóng mang 20 kHz")]),
-         P([("t", "Sóng hài tập trung quanh "), ("m", "2f_s"), ("t", " (mục 2.5.2.2)")])],
+         P([("t", "PWM + cầu H có hệ số khuếch đại 1; sóng hài quanh "), ("m", "2f_s")])],
     ]
-    y = sb.table(0.47, 1.5, [2.75, 4.6, 5.05], rows, sz=1600, row_h=0.5, name="Bang chuc nang")
-    sb.text(0.47, y + 0.08, 12.4, [P([("t", "Mở rộng (Phần 4, 5): lọc Notch 100 Hz trên "), ("m", "u_{dc}"),
-                                       ("t", ", feedforward "), ("m", "e_n"), ("t", " trước khối chia.")], sz=1600, i=True)])
+    sb.table(0.47, 1.5, [2.75, 4.6, 5.05], rows, sz=1500, row_h=0.6, name="Bang chuc nang")
 
 
 def s_mo_hinh(sb, circuit_rid):
@@ -207,7 +206,7 @@ def s_ham_truyen(sb):
     sb.vline(6.67, 1.5, 5.25)
     sb.text(0.45, 1.45, 6.05, [
         head("Mạch vòng dòng điện", algn="ctr"),
-        P([("m", "v_{dc}"), ("t", " ≈ const; "), ("m", "e_n"), ("t", " là nhiễu, bộ PR tự khử ở 50 Hz:")]),
+        P([("m", "v_{dc}"), ("t", " ≈ const; "), ("m", "e_n"), ("t", " là nhiễu, bộ PR khử ở 50 Hz:")]),
         M(r"G_i(s)=\frac{\tilde i_s(s)}{\tilde m(s)}=\frac{V_{dc}}{Ls+r_L}\quad(9.85)", sz=2000),
         P([("t", "Chuẩn hóa "), ("m", r"m=u_s^*/v_{dc}"), ("t", ":")]),
         M(r"G_{iv}(s)=\frac{1}{Ls+r_L}=\frac{1}{0{,}005s+0{,}1}", sz=2000),
@@ -227,16 +226,15 @@ def s_ham_truyen(sb):
 
 def s_pr(sb):
     subtitle(sb, "Tổng hợp bộ điều chỉnh dòng điện PR")
-    sb.vline(6.67, 1.5, 3.95)
+    sb.vline(6.67, 1.5, 4.55)
     sb.text(0.45, 1.45, 6.05, [
-        head("Phương pháp băng thông (9.86)", algn="ctr"),
-        M(r"K_p=r_L+\sqrt{(L\omega_{ib})^2+2r_L^2}", sz=1800),
-        M(r"K_i=\frac{\omega_{fb}^2-\omega_1^2}{\omega_{fb}}\left(\Delta+L\omega_{fb}\right)", sz=1800),
-        M(r"\Delta=\sqrt{(r_L+K_p)^2+2(L\omega_{fb})^2-2K_p^2}", sz=1800),
-        P([("m", r"f_{ib}=1\ \mathrm{kHz},\ f_{fb}=1{,}2\ \mathrm{kHz}"), ("t", " ⇒ "),
-           ("m", r"K_p=31{,}5;\ K_i=6{,}1\cdot10^5")], bullet=True),
-        P([("t", "PM = 32° (chưa có trễ), −19,5° (trễ "), ("m", r"1{,}5T_s"), ("t", ") ⇒ không đạt")],
-          bullet=True, color=RED),
+        head("Bộ điều chỉnh PR", algn="ctr"),
+        M(r"G_{PR}(s)=K_p+\frac{K_r\,s}{s^2+2\omega_{rc}s+\omega_1^2}", sz=2000),
+        P([("t", "Khuếch đại rất lớn tại "), ("m", r"\omega_1=100\pi\ \mathrm{rad/s}"),
+           ("t", " ⇒ bám dòng sin 50 Hz, sai lệch tĩnh ≈ 0")], bullet=True),
+        P([("m", r"\omega_{rc}=\pi\ \mathrm{rad/s}"), ("t", " (PR không lý tưởng): bền vững khi tần số lưới thay đổi ±1%")],
+          bullet=True),
+        P([("t", "Đối tượng có trễ: "), ("m", r"G_{dt}(s)=\frac{e^{-sT_d}}{Ls+r_L}")], bullet=True),
     ])
     sb.text(6.85, 1.45, 6.1, [
         P([("t", "Phương pháp "), ("m", r"\omega_c"), ("t", " – PM (9.108)–(9.109)")], sz=2000, b=True, algn="ctr", after=2),
@@ -246,10 +244,10 @@ def s_pr(sb):
         M(r"K_p=\frac{\cos A_c}{\left|G_{dt}(j\omega_c)\right|}=31{,}37", sz=1800),
         M(r"K_r=\frac{\tan(-A_c)\,K_p\,(\omega_c^2-\omega_1^2)}{\omega_c}=10\,931", sz=1800),
     ])
-    sb.text(0.45, 5.6, 12.45, [
-        M(r"G_{PR}(s)=K_p+\frac{K_r\,s}{s^2+2\omega_{rc}s+\omega_1^2},\quad\omega_{rc}=\pi\ \mathrm{rad/s}", sz=2000,
-          algn="ctr"),
-        T("PR không lý tưởng: bền vững khi tần số lưới thay đổi ±1%", sz=1600, i=True, algn="ctr"),
+    sb.text(0.45, 6.2, 12.45, [
+        P([("t", "Đối chiếu: phương pháp băng thông (9.86) với "), ("m", r"f_{ib}=1\ \mathrm{kHz}"),
+           ("t", " cho PM = 32°, và −19,5° khi tính trễ "), ("m", r"1{,}5T_s"), ("t", " ⇒ không dùng")],
+          sz=1600, i=True, algn="ctr"),
     ])
 
 
@@ -279,17 +277,17 @@ def s_pi_ap(sb):
         M(r"G_{PI}(s)=K_{pv}\left(1+\frac{1}{T_{iv}s}\right),\quad T_{iv}=T_v", sz=1800),
         M(r"G_{kv}(s)=\frac{1}{T_{ov}s+1},\quad K_{pv}=\frac{T_v}{T_{ov}K_v}", sz=1800),
         head("Chọn hằng số thời gian vòng kín", before=8),
-        P([("t", "Không có Notch: gợn 100 Hz qua "), ("m", "K_{pv}"), ("t", " sinh hài bậc 3")], bullet=True),
-        M(r"H_3\approx\frac{K_{pv}\Delta V}{2\hat I_s}<4\%\ \Rightarrow\ T_{ov}=25\ \mathrm{ms}", sz=1800),
+        P([("t", "Gợn 100 Hz của "), ("m", "u_{dc}"), ("t", " (7,2 V pp) qua "), ("m", "K_{pv}"),
+           ("t", " sinh hài bậc 3 của dòng:")], bullet=True),
+        M(r"H_3\approx\frac{K_{pv}\,\Delta V_{pp}}{4\hat I_s}<4\%\ \Rightarrow\ T_{ov}=25\ \mathrm{ms}\ (H_3\approx3{,}2\%)", sz=1700),
         M(r"K_{pv}=0{,}226\ \mathrm{A/V},\quad T_{iv}=88\ \mathrm{ms}", sz=1800),
-        P([("m", r"T_{ov}=15\ \mathrm{ms}"), ("t", " ⇒ "), ("m", r"H_3\approx5{,}3\%"), ("t", ": không đạt")], sz=1600, i=True),
         P([("t", "Giới hạn "), ("m", r"I_m^*\in[0;\ 20]\ \mathrm{A}"), ("t", ", chống bão hòa tích phân")], bullet=True),
     ])
     png, ar = fig_png("fig_voltage_loop_bode.png")
     w = 5.6; h = w / ar
     sb.picture(7.25, 1.5, w, h, png, "Bode vong ap")
     sb.text(7.15, 1.5 + h + 0.1, 5.8, [
-        P([("m", r"f_c\approx6{,}4\ \mathrm{Hz}"), ("t", "; PM = 90° (100% tải), 82° (50%), 74° (P = const)")],
+        P([("m", r"f_c\approx6{,}4\ \mathrm{Hz}"), ("t", "; PM = 90° (100% tải), 82° (50%), 74° (P = const); GM = 48 dB")],
           sz=1600),
     ])
 
@@ -344,9 +342,9 @@ def s_kiem_tra_so_bo(sb):
         T("t = 0,9 s: lưới 198 V; t = 1,4 s: lưới 242 V", bullet=True),
         head("Kết quả", before=8),
         P([("m", "V_{dc}"), ("t", " = 400 V xác lập, gợn 7,6 V pp (1,9%)")], bullet=True),
-        T("Nhảy tải: sụt 20,9 V, hồi phục về ±1% sau 0,2 s", bullet=True),
-        P([("m", r"|i_s-i_s^*|\approx0{,}2\ \mathrm{A}"), ("t", " cùng pha "), ("m", "e_n"),
-           ("t", " (PR không lý tưởng); THD 3,4%")], bullet=True),
+        T("Nhảy tải: sụt 20,9 V, hồi phục về ±1% sau 0,20 s", bullet=True),
+        P([("m", r"|i_s-i_s^*|<0{,}25\ \mathrm{A}"), ("t", ", dòng cùng pha "), ("m", "e_n"),
+           ("t", "; THD 3,4% (hài bậc 3 do gợn 100 Hz)")], bullet=True),
         T("Mô hình trung bình, chưa có đóng cắt – mô phỏng đầy đủ ở Phần 4", sz=1600, i=True, before=8),
     ])
 
@@ -384,15 +382,105 @@ def s_phu_luc_b(sb):
         head("C. Hài bậc 3 do gợn 100 Hz"),
         M(r"i_s^*=(I_m+a\,\cos2\omega t)\sin\omega t", sz=1800),
         M(r"=I_m\sin\omega t+\frac{a}{2}\left[\sin(3\omega t)-\sin(\omega t)\right]", sz=1800),
-        P([("m", r"a=K_{pv}\Delta V_{dc}/2=1{,}36\ \mathrm{A}"), ("t", " ⇒ hài bậc 3: "),
-           ("m", r"a/2\approx5{,}3\%\ \hat I_s")]),
+        P([("m", r"a=K_{pv}\Delta V_{dc}/2=0{,}82\ \mathrm{A}"), ("t", " ⇒ hài bậc 3: "),
+           ("m", r"a/2\approx3{,}2\%\ \hat I_s")]),
         head("D. Gợn điện áp 100 Hz", before=8),
         M(r"CV_{dc}\frac{d\tilde v}{dt}=-P\,\cos2\omega t\quad\Rightarrow\quad\Delta V_{pp}=\frac{P}{\omega CV_{dc}}", sz=1800),
     ])
 
 
-EXTRA = slides_part4.make({"fig_png": fig_png, "subtitle": subtitle, "head": head, "FIG": FIG})
-EXTRA5 = slides_part5.make({"fig_png": fig_png, "subtitle": subtitle, "head": head, "FIG": FIG})
+def parse_results(path):
+    """Doc results_*.txt cua run_case.m -> {ten: so lieu 100% tai + nhay tai}."""
+    txt = open(path, encoding="utf-8").read()
+    out = {}
+    for blk in txt.split("\n=== ")[1:]:
+        name = re.search(r"\((\w+)\) ===", blk).group(1)
+        num = r"(-?[\d.]+)"
+        m = re.search(rf"\[100% tai\] Vdc = {num} V, gon pp = {num} V, I1 = {num} A, P = {num} W, PF = {num}, "
+                      rf"lech pha = {num} deg\s+THD_i = {num} %.*?\n\s+TDD = {num} %, H3/H5/H7/H9 = {num}/{num}/{num}",
+                      blk, re.S)
+        v = [float(x) for x in m.groups()]
+        sag = re.search(rf"sut {num} V sau {num} ms, ve \+/-1% sau {num} ms", blk).groups()
+        ov = re.search(rf"vot {num} V, ve \+/-1% sau {num} ms", blk).groups()
+        st = re.search(rf"\|i_s\|max = {num} A, \|i_s - i_s\*\|max = {num} A", blk).groups()
+        h = re.search(rf"\[50% tai\] Vdc = {num} V, gon pp = {num} V, I1 = {num} A, P = {num} W, PF = {num}, "
+                      rf"lech pha = {num} deg\s+THD_i = {num} %.*?\n\s+TDD = {num} %, H3/H5/H7/H9 = {num}/{num}/{num}",
+                      blk, re.S)
+        hv = [float(x) for x in h.groups()]
+        half = dict(Vdc=hv[0], Vpp=hv[1], PF=hv[4], phi=hv[5], THD=hv[6], TDD=hv[7], H3=hv[8], H5=hv[9], H7=hv[10],
+                    ieee="Dat IEEE 1547 (50% tai): true" in blk)
+        trk = float(re.search(rf"\[100% tai\].*?\|i-i\*\|max = {num} A", blk, re.S).group(1))
+        out[name] = dict(half=half, trk=trk, Vdc=v[0], Vpp=v[1], I1=v[2], P=v[3], PF=v[4], phi=v[5], THD=v[6], TDD=v[7], H3=v[8], H5=v[9],
+                         H7=v[10], sag=float(sag[0]), rec=float(sag[2]), over=float(ov[0]), rec2=float(ov[1]),
+                         imax=float(st[0]), ierr=float(st[1]),
+                         ieee="Dat IEEE 1547 (100% tai): true" in blk)
+    return out
+
+
+GRID = parse_results(os.path.join(PROJ, "simulation", "results_base.txt"))   # cau truc bai giang (run_base.m)
+_fc = lambda x, n=2: f"{x:.{n}f}".replace(".", ",")
+
+
+def grid_remark(g):
+    lo, hi = g["c_198"], g["c_242"]
+    return [
+        P([("m", "V_{dc}"), ("t", f" giữ 400 V trên cả dải lưới; biên độ dòng tự thay đổi theo "), ("m", r"\hat I_s=2P/E"),
+           ("t", f" ({_fc(lo['I1'], 1)} A ở 198 V, {_fc(hi['I1'], 1)} A ở 242 V)")], bullet=True, sz=1400),
+        P([("t", f"PF ≥ {_fc(min(lo['PF'], hi['PF']), 4)}; TDD {_fc(lo['TDD'])}% (198 V) và {_fc(hi['TDD'])}% (242 V)"
+                 + (" < 5%" if max(lo["TDD"], hi["TDD"]) < 5 else "")
+                 + f"; không bão hòa điều chế ở 242 V")],
+          bullet=True, sz=1400),
+    ]
+
+
+def s_ket_luan(sb):
+    subtitle(sb, "Kết quả đạt được và hướng phát triển")
+    g = GRID
+    lo, hi, ci, ch, di, dh = g["c_198"], g["c_242"], g["c_ideal"], g["c_harm"], g["d_ideal"], g["d_harm"]
+    rows = [
+        [T("Nội dung"), T("Kết quả")],
+        [T("Mô hình hóa"), T("Mô hình trung bình, hàm truyền đối tượng của mạch vòng dòng điện và điện áp")],
+        [T("Tổng hợp bộ điều chỉnh"),
+         [P([("t", "PR dòng (đầu ra "), ("m", "u_s^*"), ("t", "): "), ("m", r"f_c=1\ \mathrm{kHz}"),
+             ("t", ", PM = 60° (đã tính trễ "), ("m", r"1{,}5T_s"), ("t", ")")]),
+          P([("t", "PI áp: "), ("m", r"T_{ov}=25\ \mathrm{ms}"), ("t", ", "),
+             ("m", r"f_c\approx6{,}4\ \mathrm{Hz}"), ("t", "; SOGI-PLL 20 Hz")])]],
+        [T("Mô phỏng (liên tục)"),
+         [P([("m", "V_{dc}"), ("t", f" = 400 V; PF = {_fc(ci['PF'], 3)}; THD dòng {_fc(ci['THD'])}% < 5%")]),
+          T(f"Nhảy tải 50% ↔ 100%: lệch áp {_fc(ci['sag'], 1)} / {_fc(ci['over'], 1)} V (< 5%), hồi phục 0,2 s"),
+          T(f"Lưới ±10%: giữ 400 V, TDD {_fc(min(lo['TDD'], hi['TDD']))}–{_fc(max(lo['TDD'], hi['TDD']))}%")]],
+        [T("Điều khiển số (DSP)"),
+         [P([("m", r"f_s=20\ \mathrm{kHz}"), ("t", ", ADC 12 bit, float32; PR hai khâu tích phân; SOGI Tustin + prewarp")]),
+          T(f"Kết quả trùng với bộ điều khiển liên tục: TDD {_fc(di['TDD'])}% so với {_fc(ci['TDD'])}%")]],
+    ]
+    y = sb.table(0.47, 1.45, [3.4, 9.0], rows, sz=1500, row_h=0.42, name="Bang ket luan")
+    sb.text(0.47, y + 0.12, 12.4, [
+        head("Hạn chế và hướng phát triển"),
+        P([("t", f"Hài bậc 3 ({_fc(ci['H3'])}%) do gợn 100 Hz của "), ("m", "u_{dc}"),
+           ("t", f" qua PI áp; lưới méo (THD áp 7,1%): TDD {_fc(ch['TDD'])}% (số: {_fc(dh['TDD'])}%) vì PR chỉ khử "),
+           ("m", "e_n"), ("t", " ở 50 Hz ⇒ hướng cải thiện: lọc Notch 100 Hz, feedforward "), ("m", "e_n")],
+          bullet=True, sz=1500),
+        T("Chưa xét thời gian chết, sai lệch tham số L, C và kiểm chứng thực nghiệm trên DSP", bullet=True, sz=1500),
+    ])
+
+
+def s_tai_lieu(sb):
+    subtitle(sb, "Tài liệu tham khảo")
+    refs = [
+        "[1] Vũ Hoàng Phương, Bài giảng học phần Điều khiển điện tử công suất (EE4331): “Thiết kế điều khiển tuyến tính "
+        "cho bộ biến đổi nghịch lưu nguồn áp một pha”, Đại học Bách khoa Hà Nội.",
+        "[2] Giáo trình “Mô hình hóa và điều khiển điện tử công suất”, 2019, chương 2 và chương 9 "
+        "(các công thức (9.xx) trong bài).",
+        "[3] Vũ Hoàng Phương, Tài liệu “Điều khiển số cho bộ biến đổi điện tử công suất” (Digital PE).",
+        "[4] IEEE Std 1547, Standard for Interconnection and Interoperability of Distributed Energy Resources with "
+        "Associated Electric Power Systems Interfaces (giới hạn sóng hài dòng điện).",
+    ]
+    sb.text(0.7, 1.7, 11.9, [T(r, sz=1800, after=14) for r in refs])
+
+
+EXTRA = slides_part4.make({"fig_png": fig_png, "subtitle": subtitle, "head": head, "FIG": FIG, "GRID": GRID,
+                           "GRID_REMARK": grid_remark})
+EXTRA5 = slides_part5.make({"fig_png": fig_png, "subtitle": subtitle, "head": head, "FIG": FIG, "GRID": GRID})
 
 CONTENT = [
     ("slide5.xml", "2. Cấu trúc điều khiển", s_cau_truc),
@@ -402,16 +490,13 @@ CONTENT = [
     ("slide9.xml", "3. Mô hình hóa, tổng hợp bộ điều chỉnh", s_pr),
     ("slide10.xml", "3. Mô hình hóa, tổng hợp bộ điều chỉnh", s_kiem_tra_dong),
     ("slide11.xml", "3. Mô hình hóa, tổng hợp bộ điều chỉnh", s_pi_ap),
-    (new_files[0], "3. Mô hình hóa, tổng hợp bộ điều chỉnh", s_pll),
-    (new_files[1], "3. Mô hình hóa, tổng hợp bộ điều chỉnh", s_bang_tham_so),
-    (new_files[2], "3. Mô hình hóa, tổng hợp bộ điều chỉnh", s_kiem_tra_so_bo),
 ]
-_seq = ([("3. Mô hình hóa, tổng hợp bộ điều chỉnh", s_pll), ("3. Mô hình hóa, tổng hợp bộ điều chỉnh", s_bang_tham_so),
-         ("3. Mô hình hóa, tổng hợp bộ điều chỉnh", s_kiem_tra_so_bo),
-         ("3. Mô hình hóa, tổng hợp bộ điều chỉnh", EXTRA["p3"][0])]
+T3 = "3. Mô hình hóa, tổng hợp bộ điều chỉnh"
+_seq = ([(T3, s_pll), (T3, s_bang_tham_so), (T3, s_kiem_tra_so_bo)]
         + [("4. Mô phỏng, kiểm chứng", fn) for fn in EXTRA["p4"]]
         + [("5. Thiết kế điều khiển số", fn) for fn in EXTRA5["p5"]]
-        + [("6. Phụ lục", fn) for fn in [s_phu_luc_a, s_phu_luc_b] + EXTRA5["appendix"] + EXTRA["appendix"]])
+        + [("6. Kết luận", s_ket_luan), ("Tài liệu tham khảo", s_tai_lieu)]
+        + [("Phụ lục", fn) for fn in [s_phu_luc_a, s_phu_luc_b] + EXTRA5["appendix"]])
 assert len(_seq) == N_NEW, f"N_NEW = {N_NEW} nhung co {len(_seq)} slide moi"
 CONTENT += [(new_files[k], t, fn) for k, (t, fn) in enumerate(_seq)]
 
@@ -437,6 +522,8 @@ s1 = s1.replace("Nguyễn Hoàng Phương", "Vũ Hoàng Phương")
 if "Vũ Hoàng Phương" not in s1:
     # ten co the bi tach thanh nhieu run
     s1 = re.sub(r"(<a:t>[^<]*?)Nguyễn(</a:t>)", r"\1Vũ\2", s1)
+s1 = re.sub(r'<p:sp><p:nvSpPr><p:cNvPr id="\d+" name="Slide Number Placeholder[^"]*">.*?</p:sp>', "", s1, count=1, flags=re.S)
+assert "Slide Number Placeholder" not in s1
 wr("ppt/slides/slide1.xml", s1)
 
 # slide 2: doi noi dung muc 03 <-> 04
@@ -460,6 +547,11 @@ def set_box_text(root, name, text):
 assert set_box_text(s2, "TextBox 12", "Mô hình hóa, tổng hợp bộ điều chỉnh")
 assert set_box_text(s2, "TextBox 50", "Mô phỏng, kiểm chứng")
 assert set_box_text(s2, "TextBox 54", "Thiết kế điều khiển số")
+assert set_box_text(s2, "TextBox 58", "Kết luận")
+assert set_box_text(s2, "Slide Number Placeholder 4", "2")
+for _sp in s2.iter("{%s}sp" % NS["p"]):
+    if _sp.find(".//{%s}cNvPr" % NS["p"]).get("name") == "TextBox 58":
+        _sp.find(f".//{A}xfrm/{A}ext").set("cx", "2400000")
 wr("ppt/slides/slide2.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
    etree.tostring(s2, encoding="unicode"))
 

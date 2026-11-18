@@ -5,7 +5,13 @@ run('params_sim.m');
 name = o.name; label = o.label; h = o.h;
 h3 = h(1); h5 = h(2); h7 = h(3); %#ok<NASGU>
 sw_notch = o.sw_notch; sw_ff = o.sw_ff; %#ok<NASGU>
-Tov = o.Tov; Kp_v = Tv/(Tov*Kv_b); Ki_v = Kp_v/Tv;
+if isfield(o, 'fn_v')                      % PI ap gan cuc (bai giang): xi_v, fn_v
+    if isfield(o, 'xi_v'), xi_v = o.xi_v; end
+    fn_v = o.fn_v; Kp_v = 2*xi_v*(2*pi*fn_v)/Kv_s; Ki_v = (2*pi*fn_v)^2/Kv_s; Tov = NaN;
+else                                       % phuong phap cu theo T_ov (giao trinh)
+    Tov = o.Tov; Kp_v = Tv/(Tov*Kv_b); Ki_v = Kp_v/Tv;
+end
+if isfield(o, 'U_grid'), U_grid = o.U_grid; end %#ok<NASGU>   % kich ban dien ap luoi +-10 %
 if isfield(o, 'pr_method'), pr_method = o.pr_method; end
 if isfield(o, 'sw_thd'), sw_thd = o.sw_thd; end
 if isfield(o, 'sogi_method'), sogi_method = o.sogi_method; end
@@ -23,7 +29,7 @@ I_rated = 2*P/Vm;
 % --- Chi tieu xac lap (5 chu ky cuoi truoc moi buoc tai) ---
 W.half = [t_up - 5*T1, t_up];          % 50% tai
 W.full = [t_down - 5*T1, t_down];      % 100% tai
-M = struct('name', name, 'label', label, 'tsim', tsim, 'Kp_v', Kp_v, 'Tov', Tov, 'sw_notch', sw_notch, 'sw_ff', sw_ff);
+M = struct('name', name, 'label', label, 'tsim', tsim, 'Kp_v', Kp_v, 'Ki_v', Ki_v, 'Tov', Tov, 'sw_notch', sw_notch, 'sw_ff', sw_ff);
 for wn = {'half', 'full'}
     w = W.(wn{1});
     k = S.t >= w(1) & S.t < w(2);
@@ -56,8 +62,8 @@ M.rec_down = settle(S.t(k), vf(k), Vdc, 0.01*Vdc) - t_down;
 % --- Ghi ket qua ---
 p = @(varargin) fprintf(fid, varargin{:});
 p('\n=== %s  (%s) ===\n', label, name);
-p('Notch = %d, FF e_n = %d, Kp_v = %.4f A/V, T_ov = %.0f ms, h3/h5/h7 = %.0f/%.0f/%.0f %%, thoi gian mo phong %.1f s\n', ...
-  sw_notch, sw_ff, Kp_v, Tov*1e3, 100*h(1), 100*h(2), 100*h(3), tsim);
+p('Notch = %d, FF e_n = %d, Kp_v = %.4f A/V, Ki_v = %.3f, T_ov = %.0f ms, h3/h5/h7 = %.0f/%.0f/%.0f %%, thoi gian mo phong %.1f s\n', ...
+  sw_notch, sw_ff, Kp_v, Ki_v, Tov*1e3, 100*h(1), 100*h(2), 100*h(3), tsim);
 if strcmp(mdl, 'AR_digital')
     p('DSP: PR %s, bu tre theta_d = %d, SOGI %s, ADC %s\n', ternary(pr_method == 1, 'hai tich phan', 'Tustin'), ...
       sw_thd, ternary(sogi_method == 1, 'Tustin', 'Euler'), ternary(q_adc >= 1, '12 bit', 'khong luong tu'));

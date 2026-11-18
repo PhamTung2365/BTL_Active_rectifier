@@ -173,21 +173,24 @@ for f_ib, f_fb in [(500, 600), (1000, 1200)]:
 # =====================================================================
 # 3.2 VONG DIEN AP - PI + NOTCH
 # =====================================================================
-# Theo muc 9.3.3 giao trinh: doi tuong quan tinh bac 1, PI co Ti = hang so thoi gian doi tuong
-# (bu cuc), chon hang so thoi gian vong kin Tov > 0,01 s.
-# Doi tuong (hieu chinh tu (9.87)): i_s* la bien do -> P = E.I/2, tai tro R:
-#   C V dv~/dt = (E/2) I~ - (2V/R) v~   =>  G_v(s) = Kv_b/(Tv s + 1), Kv_b = me R/4, Tv = R C/2
+# Theo bai giang (Control of DC_AC, tr. 26-27): doi tuong vong ap la khau TICH PHAN
+#   C V_c dv~/dt = V_g i~  ->  G_v(s) = V_g/(C V_c s)   (chieu dong tu luoi vao bo bien doi -> dau +)
+# 1 pha: i_s* = I.sin(theta), I la bien do -> cong suat trung binh E.I/2 -> V_g = E/2.
+# PI gan cuc theo dang chuan bac 2: Kp = 2 xi wn C V_c / V_g, Ki = wn^2 C V_c / V_g.
+# Chon xi = 0,707; wn lon nhat sao cho hai bac 3 do gon 100 Hz qua Kp_v (H3 ~ Kp_v dV/(4 I)) <~ 3,2% (< 4%).
 me = Vm / Vdc
-Kv_b = me * R_load / 4
+Kv_b = me * R_load / 4                           # doi tuong khi co tai R (de kiem tra): Kv_b/(Tv s + 1)
 Tv = R_load * C / 2
-# Cau truc co so theo bai giang: KHONG co Notch, KHONG feedforward e_n (mo rong se bo sung sau).
-# Khong co Notch -> gon 100 Hz di qua Kp_v sinh hai bac 3 ~ Kp_v.dV/(2 I) -> chon Tov = 25 ms de H3 < 4%.
-USE_NOTCH = False
+USE_NOTCH = False     # cau truc theo bai giang (Hinh 5.1), khong Notch / feedforward
 USE_FF = False
-Tov = 0.025
-Kp_v = Tv / (Tov * Kv_b)
-Ti_v = Tv
-Ki_v = Kp_v / Ti_v
+Vg_eff = Vm / 2
+xi_v = 0.707
+fn_v = 4.5
+wn_v = 2 * np.pi * fn_v
+Kp_v = 2 * xi_v * wn_v * C * Vdc / Vg_eff
+Ki_v = wn_v**2 * C * Vdc / Vg_eff
+Ti_v = Kp_v / Ki_v
+Tov = Ti_v                                       # giu ten bien cho cac phan sau (khong con dung de tinh)
 Kv = Vm / (2 * C * Vdc)                          # tai cong suat khong doi: G = Kv/s
 wN = 2 * w0; Q_N = 1.0
 
@@ -211,12 +214,10 @@ def G_PI_v(s):
     return Kp_v + Ki_v / s
 
 print("\n" + "=" * 70)
-print("PHAN 3.2 - VONG DIEN AP (PI, cau truc bai giang - chua co notch)")
+print("PHAN 3.2 - VONG DIEN AP (PI gan cuc, bai giang tr. 27)")
 print("=" * 70)
-print(f"me = Vm/Vdc = {me:.4f};  G_v(s) = Kv/(Tv s+1): Kv = me R/4 = {Kv_b:.3f} Ohm, Tv = RC/2 = {Tv*1e3:.1f} ms")
-print(f"  (so sanh (9.87) giao trinh: me/(RCs+1), RC = {R_load*C*1e3:.0f} ms)")
-print(f"Tov = {Tov*1e3:.0f} ms -> Kp_v = Tv/(Tov Kv) = {Kp_v:.4f} A/V, Ti = Tv = {Ti_v*1e3:.1f} ms, "
-      f"Ki_v = {Ki_v:.3f} A/(V.s)")
+print(f"Doi tuong: G_v = (E/2)/(C Vdc s) = {Kv:.2f}/s;  (kiem tra voi tai R: Kv_b = {Kv_b:.3f}, Tv = {Tv*1e3:.1f} ms)")
+print(f"xi = {xi_v}, fn = {fn_v} Hz (wn = {wn_v:.2f} rad/s) -> Kp_v = {Kp_v:.4f} A/V, Ki_v = {Ki_v:.3f} A/(V.s), Ti = {Ti_v*1e3:.1f} ms")
 print(f"Notch: wN = {wN:.1f} rad/s (100 Hz), Q = {Q_N}")
 def G_vi_R2(s):                                  # tai 50% (R = 160 Ohm)
     return Vm * 2 * R_load / (2 * Vdc * (2 * R_load * C * s + 2))
@@ -230,10 +231,12 @@ for lab, fun in [("PI * Gv (tai 100%)", lambda s: G_PI_v(s) * G_vi_R(s)),
 print(f"  Ti so bang thong vong dong / vong ap = {fc_i/ (margins(lambda s: G_PI_v(s)*G_vi_R(s), w2)[0]/2/np.pi):.0f}")
 print(f"  Gon 100 Hz bien do {dV_pp/2:.2f} V qua Kp_v neu khong co notch: dao dong Im* {Kp_v*dV_pp/2:.2f} A "
       f"-> hai bac 3 ~ {Kp_v*dV_pp/4/Ipk_n*100:.1f}% dong dinh, lech pha co ban ~ {np.degrees(np.arcsin(Kp_v*dV_pp/4/Ipk_n)):.1f} deg")
-print("  So sanh lua chon Tov (khong notch):")
-for Tov_ in (0.010, 0.015, 0.020, 0.025, 0.030):
-    kp_ = Tv / (Tov_ * Kv_b)
-    print(f"    Tov = {Tov_*1e3:.0f} ms: Kp_v = {kp_:.3f}, fcv = {1/(2*np.pi*Tov_):.1f} Hz, H3 ~ {kp_*dV_pp/4/Ipk_n*100:.1f}%")
+print("  So sanh lua chon fn (xi = 0,707):")
+for fn_ in (3.0, 4.0, 4.5, 5.0, 6.0):
+    wn_ = 2 * np.pi * fn_; kp_ = 2 * xi_v * wn_ / Kv; ki_ = wn_**2 / Kv
+    wc_, pm_, _ = margins(lambda s: (kp_ + ki_ / s) * T_i(s) * G_vi_R(s), w2)
+    print(f"    fn = {fn_:.1f} Hz: Kp_v = {kp_:.3f}, Ki_v = {ki_:.2f}, fc = {wc_/2/np.pi:.1f} Hz, PM = {pm_:.0f} deg, "
+          f"H3 ~ {kp_*dV_pp/4/Ipk_n*100:.1f}%")
 # Khu nhieu luoi cua vong dong (khong feedforward): I_h = E_h |G_iv| / |1 + PR G_dt|
 print("  Hai dong do hai ap luoi (vong dong kin, khong feedforward), % cua 1% E_h:")
 for h in (1, 3, 5, 7):
@@ -306,14 +309,14 @@ a1.legend(fontsize=8); fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_PR
 wv = np.logspace(0, 3.5, 20000)
 fig, (a1, a2) = plt.subplots(2, 1, figsize=(7.5, 6), sharex=True)
 bode_plot(a1, a2, lambda s: G_PI_v(s) * G_vi_R(s), wv, r"PI·$G_v$ (tải 100%)", color="C0")
-bode_plot(a1, a2, lambda s: G_PI_v(s) * T_i(s) * G_vi_R(s), wv,
-          r"PI·$T_i$·$G_v$ (tải 100%)", color="C3", ls="--")
-bode_plot(a1, a2, lambda s: G_PI_v(s) * T_i(s) * G_vi(s), wv,
-          r"PI·$T_i$·$K_v/s$ (P = const)", color="C2", ls=":")
+bode_plot(a1, a2, lambda s: G_PI_v(s) * G_N(s) * T_i(s) * G_vi_R(s), wv,
+          r"PI·$G_N$·$T_i$·$G_v$ (tải 100%)", color="C3", ls="--")
+bode_plot(a1, a2, lambda s: G_PI_v(s) * G_N(s) * T_i(s) * G_vi(s), wv,
+          r"PI·$G_N$·$T_i$·$K_v/s$ (P = const)", color="C2", ls=":")
 a1.axhline(0, color="k", lw=0.8); a2.axhline(-180, color="k", lw=0.8)
 a1.set_ylabel("Biên độ (dB)"); a2.set_ylabel("Pha (độ)"); a2.set_xlabel("Tần số (Hz)")
-a1.set_ylim(-80, 60); a2.set_ylim(-270, 0)
-a1.set_title(f"Vòng điện áp: Kp = {Kp_v:.3f}, Ti = {Ti_v*1e3:.0f} ms (Tov = {Tov*1e3:.0f} ms)")
+a1.set_ylim(-80, 60); a2.set_ylim(-360, 0)
+a1.set_title(f"Vòng điện áp: Kp = {Kp_v:.3f}, Ki = {Ki_v:.2f} (ξ = {xi_v}, f_n = {fn_v} Hz)")
 a1.legend(fontsize=8); fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_voltage_loop_bode.png"))
 
 # =====================================================================

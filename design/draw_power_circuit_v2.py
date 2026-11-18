@@ -19,7 +19,8 @@ def switch(d, name, at):
     return top, bot
 
 
-with schemdraw.Drawing(show=False) as d:
+def build(d, show_vdc=True):
+    """Ve mach luc vao Drawing d (dung lai trong so do cau truc dieu khien)."""
     d.config(unit=2.0)
     H = 8.0                     # thanh cai DC+
     xa, xb = 7.0, 11.5          # nhanh S1-S4, nhanh S3-S2
@@ -45,7 +46,8 @@ with schemdraw.Drawing(show=False) as d:
         d.add(elm.Dot().at((x_, H))); d.add(elm.Dot().at((x_, ybot)))
     d.add(elm.Capacitor().at((xc, H)).toy(ybot).down().label("$C_{dc}$", loc="bottom", ofst=0.3))
     d.add(elm.ResistorIEC().at((xr, H)).toy(ybot).down().label("$R_t$", loc="bottom", ofst=0.3))
-    d.add(elm.Gap().at((xr + 1.6, H)).toy(ybot).down().label(["+", "$v_{dc}$", "−"]))
+    if show_vdc:
+        d.add(elm.Gap().at((xr + 1.6, H)).toy(ybot).down().label(["+", "$v_{dc}$", "−"]))
 
     # nhanh AC: nguon -> L -> rL -> diem giua nhanh A
     xs = 0.0
@@ -66,6 +68,11 @@ with schemdraw.Drawing(show=False) as d:
     d.add(elm.Line().toy(ylow))
     d.add(elm.Line().to((xs, ylow)))
 
-    d.save(os.path.join(FIG, "fig_power_circuit_v2.png"), dpi=200)
-    d.save(os.path.join(FIG, "fig_power_circuit_v2.svg"))
-print("OK")
+
+
+if __name__ == "__main__":
+    with schemdraw.Drawing(show=False) as d:
+        build(d)
+        d.save(os.path.join(FIG, "fig_power_circuit_v2.png"), dpi=200)
+        d.save(os.path.join(FIG, "fig_power_circuit_v2.svg"))
+    print("OK")

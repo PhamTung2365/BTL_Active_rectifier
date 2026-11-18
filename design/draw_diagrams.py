@@ -74,46 +74,37 @@ with schemdraw.Drawing(show=False) as d:
 # =====================================================================
 # 2) SO DO CAU TRUC DIEU KHIEN (matplotlib)
 # =====================================================================
-C_BOX = "#fdf3e7"; C_EDGE = "#b5452f"; C_SIG = "#222222"; C_PLL = "#e8f1fb"; C_PLLE = "#2f6db5"
-C_NEW = "#e6f4e6"; C_NEWE = "#2e7d32"   # khoi bo sung (cau truc cai tien)
+import fig_style as fs_
+import draw_power_circuit_v2 as pc2
+C_BOX = "white"; C_EDGE = fs_.K; C_SIG = fs_.K; C_PLL = "white"; C_PLLE = fs_.K
+C_NEW = fs_.GRAY; C_NEWE = fs_.K      # khoi bo sung (cau truc cai tien): nen xam
 ax = None
 
 
 def box(x, y, w, h, text, fc=C_BOX, ec=C_EDGE, fs=11):
-    ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.25",
-                                fc=fc, ec=ec, lw=1.6))
-    ax.text(x, y, text, ha="center", va="center", fontsize=fs)
-    return (x - w / 2, x + w / 2, y - h / 2, y + h / 2)
+    return fs_.box(ax, x, y, w, h, text, fc=fc, fs=fs)
 
 
 def summ(x, y, signs="+-", r=1.6):
-    ax.add_patch(Circle((x, y), r, fc="white", ec=C_SIG, lw=1.3))
-    ax.plot([x - r * 0.7, x + r * 0.7], [y - r * 0.7, y + r * 0.7], color=C_SIG, lw=0.8)
-    ax.plot([x - r * 0.7, x + r * 0.7], [y + r * 0.7, y - r * 0.7], color=C_SIG, lw=0.8)
-    return r
+    return fs_.summ(ax, x, y, r)
 
 
 def mult(x, y, r=1.6):
-    ax.add_patch(Circle((x, y), r, fc="white", ec=C_SIG, lw=1.3))
-    ax.text(x, y, "×", ha="center", va="center", fontsize=13)
+    fs_.mult(ax, x, y, r, fs=13)
 
 
 def arrow(p, q, text=None, tpos=0.5, dy=1.4, dx=0, fs=12, color=C_SIG):
-    ax.annotate("", xy=q, xytext=p, arrowprops=dict(arrowstyle="-|>", color=color, lw=1.3,
-                                                    shrinkA=0, shrinkB=0, mutation_scale=13))
-    if text:
-        ax.text(p[0] + (q[0] - p[0]) * tpos + dx, p[1] + (q[1] - p[1]) * tpos + dy, text,
-                ha="center", va="bottom", fontsize=fs)
+    fs_.arrow(ax, p, q, text, tpos=tpos, dy=dy, dx=dx, fs=fs)
 
 
 def line(pts, color=C_SIG):
-    xs, ys = zip(*pts)
-    ax.plot(xs, ys, color=color, lw=1.3)
+    fs_.line(ax, pts)
 
 
 def draw_structure(imp, fname):
     """imp = False: cau truc bai giang; True: them Notch 100 Hz + feedforward e_n."""
     global ax
+    plt.rcParams.update(fs_.RC)
     fig, ax = plt.subplots(figsize=(15, 6.6))
     ax.set_xlim(0, 150); ax.set_ylim(0, 66); ax.axis("off")
     Y = 44          # truc tin hieu chinh
@@ -131,38 +122,53 @@ def draw_structure(imp, fname):
     mult(44, Y)
     arrow((b_lim[1], Y), (44 - r, Y), "$I_m^*$", dy=0.6)
     # vong dong
-    summ(54, Y); ax.text(54 - 3.2, Y + 1.2, "+", fontsize=11); ax.text(54 + 0.4, Y - 4.0, "−", fontsize=12)
+    summ(54, Y)
+    if imp:
+        ax.text(54 - 3.2, Y + 1.2, "+", fontsize=11); ax.text(54 + 0.4, Y - 4.0, "−", fontsize=12)
+    else:
+        # bai giang (Hinh 5.15): PR -> u_s*. Voi quy uoc i_s tu luoi vao cau (9.82): e_i = i_s - i_s*
+        ax.text(54 - 3.2, Y + 1.2, "−", fontsize=12); ax.text(54 + 0.4, Y - 4.0, "+", fontsize=11)
     arrow((44 + r, Y), (54 - r, Y), "$i_s^*$", dy=0.6)
-    b_pr = box(66, Y, 12, 7, "ĐC dòng điện PR\n$K_p+\\dfrac{K_r s}{s^2+\\omega_0^2}$", fs=10)
+    b_pr = box(66, Y, 13, 10, "ĐC dòng điện PR\n$K_p+\\dfrac{K_r s}{s^2+\\omega_0^2}$", fs=10)
     arrow((54 + r, Y), (b_pr[0], Y), "$e_i$", dy=0.6)
     if imp:
         # u_s* = e_n - u_L* (feedforward dien ap luoi)
         summ(79, Y); ax.text(79 - 3.4, Y - 3.6, "−", fontsize=12); ax.text(79 + 0.5, Y + 1.8, "+", fontsize=11)
         b_neg = (79 - r, 79 + r, Y - r, Y + r)
-        line([(131, Y + 8), (131, 59), (79, 59)], color=C_NEWE); arrow((79, 59), (79, Y + r), color=C_NEWE)
-        ax.text(105, 59.6, "feedforward $e_n$", fontsize=11, ha="center", color=C_NEWE)
-    else:
-        b_neg = box(79, Y, 4.5, 5, "−1", fs=12)     # dao dau (quy uoc i_s di tu luoi vao cau)
-    arrow((b_pr[1], Y), (b_neg[0], Y), "$u_L^*$", dy=0.6)
+        line([(131, 54), (131, 60), (79, 60)], color=C_NEWE); arrow((79, 60), (79, Y + r), color=C_NEWE)
+        ax.text(105, 60.6, "feedforward $e_n$", fontsize=11, ha="center", color=C_NEWE)
+        arrow((b_pr[1], Y), (b_neg[0], Y), "$u_L^*$", dy=0.6)
     b_div = box(90, Y, 5, 5, "÷", fs=16)
-    arrow((b_neg[1], Y), (b_div[0], Y), "$u_s^*$", dy=0.6)
+    if imp:
+        arrow((b_neg[1], Y), (b_div[0], Y), "$u_s^*$", dy=0.6)
+    else:
+        arrow((b_pr[1], Y), (b_div[0], Y), "$u_s^*$", dy=0.6)
+        ax.text(54, 28.6, "$e_i=i_s-i_s^*$: chiều dương của $i_s$ từ lưới vào bộ biến đổi (9.82)", fontsize=9,
+                ha="left", va="top", style="italic")
     b_pwm = box(101, Y, 10, 6, "PWM\nđơn cực\n$f_s$ = 20 kHz", fs=10)
     arrow((b_div[1], Y), (b_pwm[0], Y), "$m$", dy=0.6)
-    b_pc = box(125, Y, 22, 16, "MẠCH LỰC\nCầu H 1 pha (4 IGBT)\n$L$ = 5 mH, $r_L$ = 0.1 Ω\n$C_{dc}$ = 2200 µF\nLưới 220 V/50 Hz",
-               fc="#eeeeee", ec="#555555", fs=10.5)
+    # khoi mach luc: ve so do mach (draw_power_circuit_v2) ngay trong khoi xam
+    b_pc = box(130.5, 44.5, 37, 19, "", fc=fs_.GRAY)
+    ax.text(130.5, 53.6, "MẠCH LỰC", fontsize=10, fontweight="bold", ha="center", va="top", zorder=3)
+    iax = ax.inset_axes([112.6, 35.4, 35.8, 15.8], transform=ax.transData, zorder=3)
+    with schemdraw.Drawing(show=False) as dpc:
+        dpc.config(fontsize=10, lw=1.0)
+        pc2.build(dpc, show_vdc=False)
+        dpc.draw(canvas=iax, show=False)
+    iax.axis("off")
     arrow((b_pwm[1], Y), (b_pc[0], Y), "$S_1..S_4$", dy=0.6)
     # v_dc do ve -> chia
     line([(90, 26), (90, Y - 2.5)]); arrow((90, 26), (90, Y - 2.5))
     ax.text(90.8, 30, "$v_{dc}$", fontsize=12)
     # phan hoi dong i_s
     yi = 33
-    line([(128, Y - 8), (128, yi), (54, yi)]); arrow((54, yi), (54, Y - r))
+    line([(116, b_pc[2]), (116, yi), (54, yi)]); arrow((54, yi), (54, Y - r))
     ax.text(100, yi + 0.6, "$i_s$ (đo dòng lưới)", fontsize=11, ha="center")
     # phan hoi v_dc (cau truc bai giang: chua co notch)
     yv = 22
-    line([(122, Y - 8), (122, yv), (10, yv)])
+    line([(128, b_pc[2]), (128, yv), (10, yv)])
     line([(90, yv), (90, 26)])
-    ax.plot(90, yv, "o", color=C_SIG, ms=4)
+    fs_.dot(ax, 90, yv)
     if imp:
         b_n = box(10, 30, 10, 5, "Notch 100 Hz", fc=C_NEW, ec=C_NEWE, fs=9.5)
         arrow((10, yv), (10, b_n[2])); arrow((10, b_n[3]), (10, Y - r))
@@ -174,17 +180,18 @@ def draw_structure(imp, fname):
     yp = 8
     b_pll = box(87, yp, 50, 9, "SOGI-PLL\n$e_n\\ \\rightarrow$ SOGI $(v', qv')$ → Park → $e_q$ → PI → $\\omega$ → $\\int$ → $\\hat\\theta$",
                 fc=C_PLL, ec=C_PLLE, fs=10)
-    line([(134, Y - 8), (134, yp), (b_pll[1], yp)]); arrow((134, yp), (b_pll[1], yp))
-    ax.text(135, yp + 1, "$e_n$", fontsize=12)
+    line([(142, b_pc[2]), (142, yp), (b_pll[1], yp)]); arrow((142, yp), (b_pll[1], yp))
+    ax.text(143, yp + 1, "$e_n$", fontsize=12)
     b_sin = box(50, yp, 7, 5, "sin(·)", fc=C_PLL, ec=C_PLLE, fs=11)
     arrow((b_pll[0], yp), (b_sin[1], yp), "$\\hat\\theta$", dy=0.6)
     line([(b_sin[0], yp), (44, yp)]); arrow((44, yp), (44, Y - r))
     ax.text(44.8, 14, "$\\sin\\hat\\theta$", fontsize=12)
     # chu thich vong
-    ax.add_patch(FancyBboxPatch((4.5, 36.5), 33, 14.5, boxstyle="round,pad=0.3", fc="none", ec="#999", ls="--", lw=1))
-    ax.text(5.5, 52.3, "Mạch vòng điện áp (ngoài) ~ " + ("10,5 Hz" if imp else "6,4 Hz"), fontsize=10, color="#666")
-    ax.add_patch(FancyBboxPatch((49, 36.5), 46, 14.5, boxstyle="round,pad=0.3", fc="none", ec="#999", ls="--", lw=1))
-    ax.text(50, 52.3, "Mạch vòng dòng điện (trong) ~ 1 kHz", fontsize=10, color="#666")
+    fs_.group(ax, 6.8, 36.2, 31.0, 15.1)
+    ax.text(7.0, 52.0, "Mạch vòng điện áp (ngoài) ~ " + ("10,5 Hz" if imp else "6,4 Hz"), fontsize=10, fontweight="bold")
+    fs_.group(ax, 51.2, 36.2, 44.1, 15.1)
+    ax.text(51.4, 52.0, "Mạch vòng dòng điện (trong) ~ 1 kHz", fontsize=10, fontweight="bold")
+    ax.set_ylim(0, 63 if imp else 56)
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, fname + ".png"), dpi=170)
     fig.savefig(os.path.join(FIG, fname + ".svg"))

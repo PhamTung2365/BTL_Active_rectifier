@@ -36,24 +36,23 @@ Hang so thoi gian hoi tu sai lech bien do tai 50 Hz tau = 2Kp/Kr = 5.7 ms
     f_ib=1000, f_fb=1200 Hz: Kp=31.52, Ki=607968 | khong tre: fc=1904 Hz PM=31.9 | tre 1.5Ts: PM=-19.5
 
 ======================================================================
-PHAN 3.2 - VONG DIEN AP (PI, cau truc bai giang - chua co notch)
+PHAN 3.2 - VONG DIEN AP (PI gan cuc, bai giang tr. 27)
 ======================================================================
-me = Vm/Vdc = 0.7778;  G_v(s) = Kv/(Tv s+1): Kv = me R/4 = 15.556 Ohm, Tv = RC/2 = 88.0 ms
-  (so sanh (9.87) giao trinh: me/(RCs+1), RC = 176 ms)
-Tov = 25 ms -> Kp_v = Tv/(Tov Kv) = 0.2263 A/V, Ti = Tv = 88.0 ms, Ki_v = 2.571 A/(V.s)
+Doi tuong: G_v = (E/2)/(C Vdc s) = 176.78/s;  (kiem tra voi tai R: Kv_b = 15.556, Tv = 88.0 ms)
+xi = 0.707, fn = 4.5 Hz (wn = 28.27 rad/s) -> Kp_v = 0.2262 A/V, Ki_v = 4.522 A/(V.s), Ti = 50.0 ms
 Notch: wN = 628.3 rad/s (100 Hz), Q = 1.0
-  PI * Gv (tai 100%)                : fc =   6.37 Hz, PM =  90.0 deg, GM =   inf dB
-  + vong dong, tai 100%             : fc =   6.34 Hz, PM =  89.7 deg, GM =  48.2 dB
-  + vong dong, tai 50%              : fc =   6.52 Hz, PM =  82.1 deg, GM =  48.2 dB
-  + vong dong, tai P=const          : fc =   6.58 Hz, PM =  74.3 deg, GM =  48.2 dB
-  Ti so bang thong vong dong / vong ap = 157
+  PI * Gv (tai 100%)                : fc =   6.79 Hz, PM =  79.8 deg, GM =   inf dB
+  + vong dong, tai 100%             : fc =   6.77 Hz, PM =  79.4 deg, GM =  48.2 dB
+  + vong dong, tai 50%              : fc =   6.92 Hz, PM =  72.4 deg, GM =  48.2 dB
+  + vong dong, tai P=const          : fc =   6.97 Hz, PM =  65.1 deg, GM =  48.2 dB
+  Ti so bang thong vong dong / vong ap = 147
   Gon 100 Hz bien do 3.62 V qua Kp_v neu khong co notch: dao dong Im* 0.82 A -> hai bac 3 ~ 3.2% dong dinh, lech pha co ban ~ 1.8 deg
-  So sanh lua chon Tov (khong notch):
-    Tov = 10 ms: Kp_v = 0.566, fcv = 15.9 Hz, H3 ~ 8.0%
-    Tov = 15 ms: Kp_v = 0.377, fcv = 10.6 Hz, H3 ~ 5.3%
-    Tov = 20 ms: Kp_v = 0.283, fcv = 8.0 Hz, H3 ~ 4.0%
-    Tov = 25 ms: Kp_v = 0.226, fcv = 6.4 Hz, H3 ~ 3.2%
-    Tov = 30 ms: Kp_v = 0.189, fcv = 5.3 Hz, H3 ~ 2.7%
+  So sanh lua chon fn (xi = 0,707):
+    fn = 3.0 Hz: Kp_v = 0.151, Ki_v = 2.01, fc = 4.3 Hz, PM = 86 deg, H3 ~ 2.1%
+    fn = 4.0 Hz: Kp_v = 0.201, Ki_v = 3.57, fc = 6.0 Hz, PM = 81 deg, H3 ~ 2.8%
+    fn = 4.5 Hz: Kp_v = 0.226, Ki_v = 4.52, fc = 6.8 Hz, PM = 79 deg, H3 ~ 3.2%
+    fn = 5.0 Hz: Kp_v = 0.251, Ki_v = 5.58, fc = 7.6 Hz, PM = 78 deg, H3 ~ 3.5%
+    fn = 6.0 Hz: Kp_v = 0.302, Ki_v = 8.04, fc = 9.1 Hz, PM = 76 deg, H3 ~ 4.2%
   Hai dong do hai ap luoi (vong dong kin, khong feedforward), % cua 1% E_h:
     bac 1: |I_h/E_h| = 0.0006 A/V -> E_h = 1% Vm cho I_h = 0.01% I dinh muc
     bac 3: |I_h/E_h| = 0.0309 A/V -> E_h = 1% Vm cho I_h = 0.75% I dinh muc
@@ -61,7 +60,7 @@ Notch: wN = 628.3 rad/s (100 Hz), Q = 1.0
     bac 7: |I_h/E_h| = 0.0331 A/V -> E_h = 1% Vm cho I_h = 0.80% I dinh muc
   |Notch(j2pi99)| = -33.9 dB
   |Notch(j2pi101)| = -34.0 dB
-  pha notch tai fc_v = -3.66 deg
+  pha notch tai fc_v = -3.90 deg
   Gioi han Im* = 20.0 A  (dinh dong can thiet lon nhat 14.28 A)
 
 ======================================================================
@@ -78,11 +77,11 @@ PLL: zeta = 0.71, fn = 20.0 Hz -> Kp = 0.5735 rad/(s.V), Ki = 50.755 rad/(s^2.V)
 ======================================================================
 KIEM TRA SO BO BANG MO HINH TRUNG BINH (averaged, co tre 1.5Ts)
 ======================================================================
-  50% tai, 220V   : Vdc TB =  400.8 V, gon pp =  4.50 V, |i - i*|max = 0.199 A
-  100% tai, 220V  : Vdc TB =  399.7 V, gon pp =  7.60 V, |i - i*|max = 0.228 A
-  100% tai, 198V  : Vdc TB =  399.9 V, gon pp =  7.40 V, |i - i*|max = 0.212 A
-  100% tai, 242V  : Vdc TB =  400.1 V, gon pp =  7.41 V, |i - i*|max = 0.245 A
-  Nhay tai 50->100% tai t=0.4s: Vdc min = 379.1 V (sut 20.9 V), hoi phuc ve +/-1% sau 201 ms
+  50% tai, 220V   : Vdc TB =  400.1 V, gon pp =  4.33 V, |i - i*|max = 0.199 A
+  100% tai, 220V  : Vdc TB =  400.0 V, gon pp =  7.33 V, |i - i*|max = 0.228 A
+  100% tai, 198V  : Vdc TB =  400.0 V, gon pp =  7.34 V, |i - i*|max = 0.212 A
+  100% tai, 242V  : Vdc TB =  400.0 V, gon pp =  7.32 V, |i - i*|max = 0.245 A
+  Nhay tai 50->100% tai t=0.4s: Vdc min = 380.5 V (sut 19.5 V), hoi phuc ve +/-1% sau 123 ms
   THD dong luoi (mo hinh TB, 100% tai) = 3.40%, I1 = 9.13 A rms
 
 Da luu hinh vao: C:\Users\Inguy\OneDrive\Desktop\Tài liệu học tập\EE4331-20261\Active Rectifier\design\figures

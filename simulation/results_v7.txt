@@ -1,0 +1,123 @@
+BAN v7 - PI AP GAN CUC (xi = 0,707, fn = 4.5 Hz), DIEU KHIEN SO TUSTIN - 2026-11-18 08:49
+
+=== lưới 220 V  (c_ideal) ===
+Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522, T_ov = NaN ms, h3/h5/h7 = 0/0/0 %, thoi gian mo phong 120.3 s
+Truoc t_en (cau diode): v_dc = 287.8 V, PLL f = 49.999 Hz
+Khoi dong: |i_s|max = 13.09 A, |i_s - i_s*|max = 9.75 A (50 ms dau)
+[50% tai] Vdc = 399.97 V, gon pp = 3.74 V, I1 = 6.47 A, P = 1006 W, PF = 0.9987, lech pha = 1.78 deg
+          THD_i = 3.29 %, H3/H5/H7/H9 = 3.26/0.20/0.12/0.15 % (so voi I1), |i-i*|max = 0.39 A
+          TDD = 1.65 %, H3/H5/H7/H9 = 1.64/0.10/0.06/0.08 %, max H(11..17) = 0.07 % (so voi I dinh muc)
+          THD_e = 0.00 % (luoi)
+[100% tai] Vdc = 400.01 V, gon pp = 7.38 V, I1 = 12.94 A, P = 2012 W, PF = 0.9989, lech pha = 1.79 deg
+          THD_i = 3.34 %, H3/H5/H7/H9 = 3.33/0.14/0.07/0.06 % (so voi I1), |i-i*|max = 0.39 A
+          TDD = 3.36 %, H3/H5/H7/H9 = 3.35/0.14/0.07/0.06 %, max H(11..17) = 0.05 % (so voi I dinh muc)
+          THD_e = 0.04 % (luoi)
+Nhay tai 50->100%: sut 15.9 V sau 38 ms, ve +/-1% sau 123 ms
+Nhay tai 100->50%: vot 16.9 V, ve +/-1% sau 121 ms
+Dat IEEE 1547 (50% tai): true
+Dat IEEE 1547 (100% tai): true
+
+=== lưới có hài bậc 3, 5, 7  (c_harm) ===
+Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522, T_ov = NaN ms, h3/h5/h7 = 5/4/3 %, thoi gian mo phong 90.9 s
+Truoc t_en (cau diode): v_dc = 281.2 V, PLL f = 48.986 Hz
+Khoi dong: |i_s|max = 12.67 A, |i_s - i_s*|max = 8.09 A (50 ms dau)
+[50% tai] Vdc = 399.97 V, gon pp = 3.22 V, I1 = 6.42 A, P = 1006 W, PF = 0.9988, lech pha = 1.47 deg
+          THD_i = 9.90 %, H3/H5/H7/H9 = 6.43/5.99/4.54/0.11 % (so voi I1), |i-i*|max = 1.27 A
+          TDD = 4.95 %, H3/H5/H7/H9 = 3.21/3.00/2.27/0.06 %, max H(11..17) = 0.05 % (so voi I dinh muc)
+          THD_e = 7.07 % (luoi)
+[100% tai] Vdc = 400.01 V, gon pp = 6.68 V, I1 = 12.90 A, P = 2012 W, PF = 0.9990, lech pha = 1.54 deg
+          THD_i = 5.08 %, H3/H5/H7/H9 = 3.55/2.84/2.27/0.10 % (so voi I1), |i-i*|max = 1.25 A
+          TDD = 5.10 %, H3/H5/H7/H9 = 3.56/2.85/2.28/0.10 %, max H(11..17) = 0.05 % (so voi I dinh muc)
+          THD_e = 7.09 % (luoi)
+Nhay tai 50->100%: sut 15.9 V sau 38 ms, ve +/-1% sau 123 ms
+Nhay tai 100->50%: vot 16.9 V, ve +/-1% sau 121 ms
+Dat IEEE 1547 (50% tai): true
+Dat IEEE 1547 (100% tai): false
+
+=== lưới 198 V (−10%)  (c_198) ===
+Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522, T_ov = NaN ms, h3/h5/h7 = 0/0/0 %, thoi gian mo phong 86.8 s
+Truoc t_en (cau diode): v_dc = 260.9 V, PLL f = 49.999 Hz
+Khoi dong: |i_s|max = 16.01 A, |i_s - i_s*|max = 6.80 A (50 ms dau)
+[50% tai] Vdc = 399.94 V, gon pp = 3.79 V, I1 = 7.19 A, P = 1007 W, PF = 0.9989, lech pha = 1.60 deg
+          THD_i = 2.97 %, H3/H5/H7/H9 = 2.97/0.07/0.03/0.06 % (so voi I1), |i-i*|max = 0.40 A
+          TDD = 1.66 %, H3/H5/H7/H9 = 1.66/0.04/0.02/0.03 %, max H(11..17) = 0.04 % (so voi I dinh muc)
+          THD_e = 0.00 % (luoi)
+[100% tai] Vdc = 400.02 V, gon pp = 7.41 V, I1 = 14.39 A, P = 2014 W, PF = 0.9991, lech pha = 1.61 deg
+          THD_i = 3.03 %, H3/H5/H7/H9 = 3.03/0.06/0.03/0.02 % (so voi I1), |i-i*|max = 0.43 A
+          TDD = 3.39 %, H3/H5/H7/H9 = 3.39/0.07/0.03/0.03 %, max H(11..17) = 0.03 % (so voi I dinh muc)
+          THD_e = 0.04 % (luoi)
+Nhay tai 50->100%: sut 17.2 V sau 39 ms, ve +/-1% sau 131 ms
+Nhay tai 100->50%: vot 18.3 V, ve +/-1% sau 128 ms
+Dat IEEE 1547 (50% tai): true
+Dat IEEE 1547 (100% tai): true
+
+=== lưới 242 V (+10%)  (c_242) ===
+Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522, T_ov = NaN ms, h3/h5/h7 = 0/0/0 %, thoi gian mo phong 66.8 s
+Truoc t_en (cau diode): v_dc = 316.5 V, PLL f = 49.999 Hz
+Khoi dong: |i_s|max = 11.57 A, |i_s - i_s*|max = 11.57 A (50 ms dau)
+[50% tai] Vdc = 399.98 V, gon pp = 3.71 V, I1 = 5.88 A, P = 1005 W, PF = 0.9984, lech pha = 1.97 deg
+          THD_i = 3.62 %, H3/H5/H7/H9 = 3.58/0.25/0.20/0.23 % (so voi I1), |i-i*|max = 0.40 A
+          TDD = 1.65 %, H3/H5/H7/H9 = 1.64/0.12/0.09/0.11 %, max H(11..17) = 0.07 % (so voi I dinh muc)
+          THD_e = 0.00 % (luoi)
+[100% tai] Vdc = 400.00 V, gon pp = 7.36 V, I1 = 11.76 A, P = 2011 W, PF = 0.9987, lech pha = 1.97 deg
+          THD_i = 3.63 %, H3/H5/H7/H9 = 3.62/0.17/0.10/0.15 % (so voi I1), |i-i*|max = 0.40 A
+          TDD = 3.32 %, H3/H5/H7/H9 = 3.31/0.15/0.09/0.14 %, max H(11..17) = 0.09 % (so voi I dinh muc)
+          THD_e = 0.04 % (luoi)
+Nhay tai 50->100%: sut 14.9 V sau 33 ms, ve +/-1% sau 116 ms
+Nhay tai 100->50%: vot 15.7 V, ve +/-1% sau 115 ms
+Dat IEEE 1547 (50% tai): true
+Dat IEEE 1547 (100% tai): true
+
+=== điều khiển số (Tustin), lưới 220 V  (d_ideal) ===
+Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522, T_ov = NaN ms, h3/h5/h7 = 0/0/0 %, thoi gian mo phong 33.8 s
+DSP: PR Tustin, bu tre theta_d = 0, SOGI Tustin, ADC 12 bit
+Truoc t_en (cau diode): v_dc = 287.8 V, PLL f = 50.003 Hz
+Khoi dong: |i_s|max = 13.06 A, |i_s - i_s*|max = 9.71 A (50 ms dau)
+[50% tai] Vdc = 399.96 V, gon pp = 3.74 V, I1 = 6.47 A, P = 1006 W, PF = 0.9986, lech pha = 1.80 deg
+          THD_i = 3.50 %, H3/H5/H7/H9 = 3.49/0.06/0.12/0.07 % (so voi I1), |i-i*|max = 0.45 A
+          TDD = 1.76 %, H3/H5/H7/H9 = 1.75/0.03/0.06/0.03 %, max H(11..17) = 0.04 % (so voi I dinh muc)
+          THD_e = 0.00 % (luoi)
+[100% tai] Vdc = 400.01 V, gon pp = 7.38 V, I1 = 12.94 A, P = 2012 W, PF = 0.9988, lech pha = 1.80 deg
+          THD_i = 3.45 %, H3/H5/H7/H9 = 3.45/0.07/0.06/0.05 % (so voi I1), |i-i*|max = 0.50 A
+          TDD = 3.47 %, H3/H5/H7/H9 = 3.47/0.07/0.06/0.05 %, max H(11..17) = 0.05 % (so voi I dinh muc)
+          THD_e = 0.04 % (luoi)
+Nhay tai 50->100%: sut 15.9 V sau 38 ms, ve +/-1% sau 123 ms
+Nhay tai 100->50%: vot 16.9 V, ve +/-1% sau 121 ms
+Dat IEEE 1547 (50% tai): true
+Dat IEEE 1547 (100% tai): true
+
+=== điều khiển số (Tustin), lưới có hài bậc 3, 5, 7  (d_harm) ===
+Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522, T_ov = NaN ms, h3/h5/h7 = 5/4/3 %, thoi gian mo phong 24.0 s
+DSP: PR Tustin, bu tre theta_d = 0, SOGI Tustin, ADC 12 bit
+Truoc t_en (cau diode): v_dc = 281.2 V, PLL f = 48.982 Hz
+Khoi dong: |i_s|max = 12.65 A, |i_s - i_s*|max = 8.08 A (50 ms dau)
+[50% tai] Vdc = 399.97 V, gon pp = 3.22 V, I1 = 6.42 A, P = 1006 W, PF = 0.9988, lech pha = 1.49 deg
+          THD_i = 10.19 %, H3/H5/H7/H9 = 6.49/6.03/5.01/0.17 % (so voi I1), |i-i*|max = 1.37 A
+          TDD = 5.09 %, H3/H5/H7/H9 = 3.24/3.01/2.50/0.09 %, max H(11..17) = 0.09 % (so voi I dinh muc)
+          THD_e = 7.07 % (luoi)
+[100% tai] Vdc = 400.01 V, gon pp = 6.67 V, I1 = 12.90 A, P = 2012 W, PF = 0.9990, lech pha = 1.56 deg
+          THD_i = 5.18 %, H3/H5/H7/H9 = 3.50/2.91/2.45/0.08 % (so voi I1), |i-i*|max = 1.36 A
+          TDD = 5.19 %, H3/H5/H7/H9 = 3.51/2.92/2.46/0.08 %, max H(11..17) = 0.08 % (so voi I dinh muc)
+          THD_e = 7.09 % (luoi)
+Nhay tai 50->100%: sut 15.9 V sau 38 ms, ve +/-1% sau 123 ms
+Nhay tai 100->50%: vot 16.9 V, ve +/-1% sau 121 ms
+Dat IEEE 1547 (50% tai): false
+Dat IEEE 1547 (100% tai): false
+
+=== số, không lượng tử ADC – lưới có hài  (d_noadc) ===
+Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522, T_ov = NaN ms, h3/h5/h7 = 5/4/3 %, thoi gian mo phong 26.4 s
+DSP: PR Tustin, bu tre theta_d = 0, SOGI Tustin, ADC khong luong tu
+Truoc t_en (cau diode): v_dc = 281.2 V, PLL f = 48.982 Hz
+Khoi dong: |i_s|max = 12.65 A, |i_s - i_s*|max = 8.08 A (50 ms dau)
+[50% tai] Vdc = 399.97 V, gon pp = 3.23 V, I1 = 6.42 A, P = 1006 W, PF = 0.9988, lech pha = 1.49 deg
+          THD_i = 10.21 %, H3/H5/H7/H9 = 6.50/6.05/5.02/0.18 % (so voi I1), |i-i*|max = 1.36 A
+          TDD = 5.10 %, H3/H5/H7/H9 = 3.25/3.02/2.51/0.09 %, max H(11..17) = 0.11 % (so voi I dinh muc)
+          THD_e = 7.07 % (luoi)
+[100% tai] Vdc = 400.01 V, gon pp = 6.68 V, I1 = 12.90 A, P = 2012 W, PF = 0.9990, lech pha = 1.56 deg
+          THD_i = 5.17 %, H3/H5/H7/H9 = 3.47/2.92/2.48/0.10 % (so voi I1), |i-i*|max = 1.36 A
+          TDD = 5.19 %, H3/H5/H7/H9 = 3.48/2.92/2.49/0.10 %, max H(11..17) = 0.07 % (so voi I dinh muc)
+          THD_e = 7.09 % (luoi)
+Nhay tai 50->100%: sut 15.9 V sau 38 ms, ve +/-1% sau 123 ms
+Nhay tai 100->50%: vot 16.9 V, ve +/-1% sau 121 ms
+Dat IEEE 1547 (50% tai): false
+Dat IEEE 1547 (100% tai): false

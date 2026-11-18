@@ -38,13 +38,17 @@ Kp_i = cosd(Ac)/abs(Gc);                              % 31.37
 Kr_i = tand(-Ac)*Kp_i*(wc_i^2 - w0^2)/wc_i;           % 1.093e4
 wrc  = pi;                                            % PR khong ly tuong
 
-%% 4. Vong dien ap - PI (muc 9.3.3 giao trinh, (9.88)-(9.90)) - muc 3.5
+%% 4. Vong dien ap - PI gan cuc (bai giang Control of DC_AC tr. 26-27) - muc 3.5
+%  Doi tuong: khau tich phan G_v(s) = V_g/(C V_dc s), V_g = E/2 (i_s* = I.sin(theta), I la bien do)
+%  Kp = 2 xi wn C V_dc / V_g,  Ki = wn^2 C V_dc / V_g
 me     = Vm/Vdc;
-Kv_b   = me*R_load/4;                                 % 15.56 Ohm
-Tv     = R_load*C/2;                                  % 88 ms
-Tov    = 0.025;                                       % hang so thoi gian vong kin
-Kp_v   = Tv/(Tov*Kv_b);                               % 0.226 A/V
-Ki_v   = Kp_v/Tv;                                     % 2.57 A/(V.s)
+Kv_b   = me*R_load/4;                                 % (chi de kiem tra voi tai R)
+Tv     = R_load*C/2;
+Kv_s   = (Vm/2)/(C*Vdc);                              % 176.8 1/s.(V/A)
+xi_v   = 0.707;  fn_v = 4.5;                          % H3 do gon 100 Hz ~ 3,2% < 4%
+Kp_v   = 2*xi_v*(2*pi*fn_v)/Kv_s;                     % 0.226 A/V
+Ki_v   = (2*pi*fn_v)^2/Kv_s;                          % 4.52 A/(V.s)
+Tov    = NaN;                                         % (phuong phap cu theo T_ov - khong dung)
 Im_max = 20;                                          % A
 
 %% 4b. Cau truc cai tien: loc Notch 100 Hz + feedforward e_n
@@ -76,11 +80,9 @@ I_b    = 20;                    % A   - dong luoi +-20 A  (luong cuc)
 U_b    = 450;                   % V   - dien ap luoi +-450 V (luong cuc)
 Udc_b  = 500;                   % V   - dien ap DC 0..500 V (don cuc)
 F_b    = 100;                   % Hz  - tan so
-pr_method = 1;                  % PR: 1 = hai khau tich phan (Euler, bai giang), 2 = Tustin prewarp
-sw_thd    = 1;                  % 1 = bu tre theta_d = 1,5*w1*Ts trong PR (bai giang tr. 9)
-sogi_method = 1;                % SOGI: 1 = Tustin prewarp 50 Hz (dung pha), 2 = cap Euler tien / lui
-% He so Tustin (prewarp) cho PR (tuy chon) va Notch
-opt_w0 = c2dOptions('Method', 'tustin', 'PrewarpFrequency', w0);
+% Moi khau deu roi rac hoa bang Tustin s = 2/Ts (z-1)/(z+1) (khong prewarp): PI ap, PR, SOGI, PI PLL, NCO
+pr_method = 2; sw_thd = 0; sogi_method = 1;           % (giu ten bien cu cho run_case; khong con lua chon Euler)
+opt_w0 = c2dOptions('Method', 'tustin');
 [num_PR, den_PR] = tfdata(c2d(tf(num_PRc, den_PRc), Ts, opt_w0), 'v');
 [num_N,  den_N ] = tfdata(c2d(tf(num_Nc, den_Nc), Ts, c2dOptions('Method', 'tustin', 'PrewarpFrequency', wN)), 'v');
 [num_D,  den_D ] = tfdata(c2d(tf(num_Dc, den_Dc), Ts, opt_w0), 'v');
