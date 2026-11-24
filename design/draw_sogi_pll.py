@@ -46,7 +46,7 @@ r = 0.17
 Y1, Y2 = 3.0, 1.75
 # ---------------- SOGI ----------------
 ax.add_patch(FancyBboxPatch((0.75, 0.95), 5.95, 3.35, boxstyle="square,pad=0.05", fc="none", ec=K, ls=DASHDOT, lw=0.9))
-lab(0.85, 4.0, "SOGI (9.104):  k = 2ξ = √2", fs=12, color=K, fontweight="bold")
+lab(0.85, 4.0, "SOGI (bài giảng tr. 28):  k = 2ξ = √2", fs=12, color=K, fontweight="bold")
 lab(0.0, Y1 + 0.12, "$e_n$")
 circ(1.25, Y1); arr((0.0, Y1), (1.25 - r, Y1)); lab(0.83, Y1 + 0.12, "+", fs=12)
 box(2.25, Y1, 0.7, 0.55, "$k$")
@@ -90,7 +90,7 @@ arr((12.5, YQ), (13.3, YQ)); lab(12.65, YQ + 0.15, r"$\hat\theta$", fs=15)
 ln([(12.5, YQ), (12.5, 0.25), (PX, 0.25)]); arr((PX, 0.25), (PX, PY - PH / 2))
 lab(PX + 0.1, 0.4, r"$\hat\theta$", fs=13)
 arr((PX + PW / 2, 1.45), (9.9, 1.45)); lab(9.95, 1.37, r"$e_{nd}\approx E_n$", fs=13)
-lab(9.0, 3.95, "PI (9.102):  $K_p=2\\xi\\omega_n$,  $K_i=\\omega_n^2$", fs=12, color=K, fontweight="bold")
+lab(9.0, 3.95, "PI PLL (bài giảng tr. 29):  $K_p=2\\xi\\omega_n$,  $K_i=\\omega_n^2$", fs=12, color=K, fontweight="bold")
 fig.tight_layout(pad=0.2)
 fig.savefig(os.path.join(FIG, "fig_sogi_pll.png"), dpi=200)
 fig.savefig(os.path.join(FIG, "fig_sogi_pll.svg"))
