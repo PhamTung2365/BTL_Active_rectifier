@@ -36,7 +36,6 @@ xi_v, fn_v = 0.707, 4.5
 wn_v = 2 * np.pi * fn_v
 Kp_v = 2 * xi_v * wn_v / Kv              # 0.226 A/V
 Ki_v = wn_v**2 / Kv                      # 4.52 A/(V.s)
-Tov = Kp_v / Ki_v                        # (ten bien cu, = Ti)
 Im_max = 20.0
 wN, Q_N = 2 * w0, 1.0
 

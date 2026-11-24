@@ -190,7 +190,6 @@ wn_v = 2 * np.pi * fn_v
 Kp_v = 2 * xi_v * wn_v * C * Vdc / Vg_eff
 Ki_v = wn_v**2 * C * Vdc / Vg_eff
 Ti_v = Kp_v / Ki_v
-Tov = Ti_v                                       # giu ten bien cho cac phan sau (khong con dung de tinh)
 Kv = Vm / (2 * C * Vdc)                          # tai cong suat khong doi: G = Kv/s
 wN = 2 * w0; Q_N = 1.0
 

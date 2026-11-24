@@ -230,18 +230,19 @@ Câu kết luận giữ nguyên (THD 3,34%, hài bậc 3 3,35%).
 
 Phần "Khâu PWM" (TBPRD = 2500, CMPA, CMPB, ví dụ m = 0,778) giữ nguyên.
 
-**Slide 35 – Ổn định miền z [SỬA]** — hình mới `design/figures/fig5_current_loop_z.png`
-- Giữ: $G_{iv}(z) = \dfrac{9{,}995\cdot10^{-3}}{z - 0{,}9990005}$ (ZOH), $L_i(z) = G_{PR}(z)\,z^{-1}G_{iv}(z)$. Thêm ghi chú: `ZOH là mô hình của đối tượng khi bị lấy mẫu, không phải cách rời rạc bộ điều khiển`
-- Cực kín: `0,9906 ± j0,0131; 0,509 ± j0,241; max|z| = 0,9907 < 1`
+**Slide 35 – Kiểm tra ổn định của bản số [SỬA]** — hình mới `design/figures/fig5_current_loop_z.png`
+- **Bỏ** dòng $G_{iv}(z)$ (ZOH) và dòng cực vòng kín.
+- Thay bằng: $L_i(j\omega) = G_{PR}(e^{j\omega T_s})\cdot\dfrac{1}{j\omega L + r_L}\cdot e^{-j\omega\,1{,}5T_s}$, ω < π/T_s
+- Ghi chú: `G_PR(e^{jωTs}) là PR đã rời rạc Tustin; e^{−jω·1,5Ts}: 1 chu kỳ tính toán + 0,5 chu kỳ PWM giữ giá trị`
 
 | Vòng | f_c | PM | GM |
 |---|---|---|---|
-| Dòng – liên tục, trễ 1,5T_s | 1000 Hz | 60,0° | 10,4 dB |
-| Dòng – số, PR Tustin | 1004 Hz | 59,9° | 10,0 dB |
-| Áp – số, 100% tải | 6,8 Hz | 79,4° | 46,6 dB |
-| Áp – số, 50% tải | 6,9 Hz | 72,3° | 46,6 dB |
-| Áp – số, P = const | 7,0 Hz | 65,0° | 46,6 dB |
-| PLL – số (PI + NCO Tustin) | 31,2 Hz | 65,1° (liên tục 65,7°) | – |
+| Dòng – PR liên tục, trễ 1,5T_s | 1000 Hz | 60,0° | 10,4 dB |
+| Dòng – PR Tustin, trễ 1,5T_s | 1000 Hz | 60,0° | 10,4 dB |
+| Áp – PI Tustin, 100% tải | 6,8 Hz | 79,4° | 48,2 dB |
+| Áp – PI Tustin, 50% tải | 6,9 Hz | 72,4° | 48,2 dB |
+| Áp – PI Tustin, P = const | 7,0 Hz | 65,1° | 48,2 dB |
+| PLL – PI + NCO Tustin, trễ T_s | 31,2 Hz | 65,1° (liên tục 65,7°) | – |
 
 - `Bản số khớp thiết kế liên tục có trễ 1,5T_s ⇒ giả thiết ở Phần 3 đúng`
 

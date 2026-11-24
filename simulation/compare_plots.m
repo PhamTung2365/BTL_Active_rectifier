@@ -1,6 +1,6 @@
 function compare_plots(prefix, S, R, pairI, pairH, lab)
 %% HINH SO SANH CAU TRUC CO SO VA CAI TIEN (cung kich ban luoi)
-%  Ve lai khong can mo phong:  load results_part4.mat; compare_plots('sim4_', S, R, {'base_ideal','imp_ideal'}, {'base_harm','imp_harm'})
+%  Ve lai khong can mo phong:  load results_v7.mat; compare_plots('sim5c_', S, R, {'c_ideal','d_ideal'}, {'c_harm','d_harm'}, lab)
 run('params_sim.m');
 % lab = {nhan A, nhan B, nhan A day du, nhan B day du}; mac dinh: cau truc co so / cai tien (Phan 4)
 if nargin < 6

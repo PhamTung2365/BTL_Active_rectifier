@@ -55,7 +55,7 @@ st.f  = single(P.f0) + st.pi;                                         % omega(k)
 st.th = st.th + single(0.5*P.Ts*P.F_b)*(st.f + f_old);                % theta(k) = theta(k-1) + Ts/2 (w_k + w_k-1)
 if st.th >= 1, st.th = st.th - 1; end
 
-% ---- 4. Loc Notch 100 Hz tren u_dc (Tustin prewarp, DF-II chuyen vi) ----
+% ---- 4. Loc Notch 100 Hz tren u_dc (Tustin, DF-II chuyen vi; tat khi sw_notch = 0) ----
 yN = single(P.b_n(1))*udc + st.nt(1);
 st.nt(1) = single(P.b_n(2))*udc - single(P.a_n(2))*yN + st.nt(2);
 st.nt(2) = single(P.b_n(3))*udc - single(P.a_n(3))*yN;
@@ -86,7 +86,7 @@ uL = single(P.b_pr(1))*ei + st.pr(1);
 st.pr(1) = single(P.b_pr(2))*ei - single(P.a_pr(2))*uL + st.pr(2);
 st.pr(2) = single(P.b_pr(3))*ei - single(P.a_pr(3))*uL;
 
-% ---- 8. Feedforward e_n, chia u_dc, he so dieu che -> so dem so sanh ----
+% ---- 8. (Feedforward e_n, tat khi sw_ff = 0), chia u_dc, he so dieu che -> so dem so sanh ----
 us = single(P.sw_ff)*e_n - uL;                         % pu U_b
 m  = us*single(P.U_b/P.Udc_b)/max(udc, single(P.udc_min));
 m  = min(max(m, single(-1)), single(1));

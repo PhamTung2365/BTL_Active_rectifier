@@ -1,9 +1,9 @@
 %% THAM SO MO PHONG - CHINH LUU TICH CUC 1 PHA (EE4331 - Bai 26, Phan 4)
 % Cau truc dieu khien dung nhu bai giang (Hinh 5.1):
 %   u_dc* - u_dc -> PI ap -> x sin(theta) (PLL) -> i_s* - i_s -> PR -> u_s* -> : u_dc -> m -> PWM don cuc
-% Cau truc de xuat (Phan 4, muc cai tien): sw_notch = 1 (loc Notch 100 Hz tren u_dc do ve) va
+% Huong cai tien (khong dung trong bai): sw_notch = 1 (loc Notch 100 Hz tren u_dc do ve) va
 % sw_ff = 1 (feedforward e_n truoc khoi chia): u_s* = sw_ff*e_n - u_L*.
-% Chay file nay truoc khi mo / chay AR_cont.slx, AR_digital.slx (build_model.m va run_*.m tu goi).
+% Chay file nay truoc khi mo / chay AR_cont.slx, AR_digital.slx (build_model.m va run_v7.m tu goi).
 
 %% 1. Mach luc
 U_n    = 220;              % V rms
@@ -48,13 +48,11 @@ Kv_s   = (Vm/2)/(C*Vdc);                              % 176.8 1/s.(V/A)
 xi_v   = 0.707;  fn_v = 4.5;                          % H3 do gon 100 Hz ~ 3,2% < 4%
 Kp_v   = 2*xi_v*(2*pi*fn_v)/Kv_s;                     % 0.226 A/V
 Ki_v   = (2*pi*fn_v)^2/Kv_s;                          % 4.52 A/(V.s)
-Tov    = NaN;                                         % (phuong phap cu theo T_ov - khong dung)
 Im_max = 20;                                          % A
 
-%% 4b. Cau truc cai tien: loc Notch 100 Hz + feedforward e_n
-sw_notch = 0;  sw_ff = 0;                             % 0 = cau truc bai giang (co so)
+%% 4b. Huong cai tien (tat): loc Notch 100 Hz + feedforward e_n
+sw_notch = 0;  sw_ff = 0;                             % 0 = cau truc bai giang
 wN     = 2*w0;  Q_N = 1;                              % G_N = (s^2 + wN^2)/(s^2 + wN/Q s + wN^2)
-Tov_imp = 0.015;                                      % co Notch -> giam T_ov ve 15 ms
 
 %% 5. SOGI-PLL - muc 3.6
 k_sogi = sqrt(2);
@@ -80,13 +78,12 @@ I_b    = 20;                    % A   - dong luoi +-20 A  (luong cuc)
 U_b    = 450;                   % V   - dien ap luoi +-450 V (luong cuc)
 Udc_b  = 500;                   % V   - dien ap DC 0..500 V (don cuc)
 F_b    = 100;                   % Hz  - tan so
-% Moi khau deu roi rac hoa bang Tustin s = 2/Ts (z-1)/(z+1) (khong prewarp): PI ap, PR, SOGI, PI PLL, NCO
-pr_method = 2; sw_thd = 0; sogi_method = 1;           % (giu ten bien cu cho run_case; khong con lua chon Euler)
-opt_w0 = c2dOptions('Method', 'tustin');
-[num_PR, den_PR] = tfdata(c2d(tf(num_PRc, den_PRc), Ts, opt_w0), 'v');
-[num_N,  den_N ] = tfdata(c2d(tf(num_Nc, den_Nc), Ts, c2dOptions('Method', 'tustin', 'PrewarpFrequency', wN)), 'v');
-[num_D,  den_D ] = tfdata(c2d(tf(num_Dc, den_Dc), Ts, opt_w0), 'v');
-[num_Q,  den_Q ] = tfdata(c2d(tf(num_Qc, den_Qc), Ts, opt_w0), 'v');
+% Moi khau deu roi rac hoa bang Tustin s = 2/Ts (z-1)/(z+1): PI ap, PR, SOGI, PI PLL, NCO (va Notch neu bat)
+opt_t = c2dOptions('Method', 'tustin');
+[num_PR, den_PR] = tfdata(c2d(tf(num_PRc, den_PRc), Ts, opt_t), 'v');
+[num_N,  den_N ] = tfdata(c2d(tf(num_Nc, den_Nc), Ts, opt_t), 'v');
+[num_D,  den_D ] = tfdata(c2d(tf(num_Dc, den_Dc), Ts, opt_t), 'v');
+[num_Q,  den_Q ] = tfdata(c2d(tf(num_Qc, den_Qc), Ts, opt_t), 'v');
 
 %% 7. Mo phong
 Ts_sim  = 0.25e-6;       % buoc tinh powergui (discrete)
@@ -99,5 +96,5 @@ t_up    = 0.60;          % dong them 50% tai (50% -> 100%)
 t_down  = 1.00;          % cat 50% tai (100% -> 50%)
 t_end   = 1.30;
 
-%% 8. He so da chuan hoa cho DSP (goi lai dsp_par sau khi doi T_ov, sw_*, ...)
+%% 8. He so da chuan hoa cho DSP (goi lai dsp_par sau khi doi Kp_v, Ki_v, sw_*, ...)
 dsp_par;

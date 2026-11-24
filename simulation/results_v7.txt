@@ -1,7 +1,7 @@
-BAN v7 - PI AP GAN CUC (xi = 0,707, fn = 4.5 Hz), DIEU KHIEN SO TUSTIN - 2026-11-18 08:49
+BAN v7 - PI AP GAN CUC (xi = 0,707, fn = 4.5 Hz), DIEU KHIEN SO TUSTIN - 2026-11-24 17:21
 
 === lưới 220 V  (c_ideal) ===
-Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522, T_ov = NaN ms, h3/h5/h7 = 0/0/0 %, thoi gian mo phong 120.3 s
+Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522 (xi = 0.707, fn = 4.5 Hz), h3/h5/h7 = 0/0/0 %, thoi gian mo phong 96.3 s
 Truoc t_en (cau diode): v_dc = 287.8 V, PLL f = 49.999 Hz
 Khoi dong: |i_s|max = 13.09 A, |i_s - i_s*|max = 9.75 A (50 ms dau)
 [50% tai] Vdc = 399.97 V, gon pp = 3.74 V, I1 = 6.47 A, P = 1006 W, PF = 0.9987, lech pha = 1.78 deg
@@ -18,7 +18,7 @@ Dat IEEE 1547 (50% tai): true
 Dat IEEE 1547 (100% tai): true
 
 === lưới có hài bậc 3, 5, 7  (c_harm) ===
-Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522, T_ov = NaN ms, h3/h5/h7 = 5/4/3 %, thoi gian mo phong 90.9 s
+Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522 (xi = 0.707, fn = 4.5 Hz), h3/h5/h7 = 5/4/3 %, thoi gian mo phong 89.2 s
 Truoc t_en (cau diode): v_dc = 281.2 V, PLL f = 48.986 Hz
 Khoi dong: |i_s|max = 12.67 A, |i_s - i_s*|max = 8.09 A (50 ms dau)
 [50% tai] Vdc = 399.97 V, gon pp = 3.22 V, I1 = 6.42 A, P = 1006 W, PF = 0.9988, lech pha = 1.47 deg
@@ -35,7 +35,7 @@ Dat IEEE 1547 (50% tai): true
 Dat IEEE 1547 (100% tai): false
 
 === lưới 198 V (−10%)  (c_198) ===
-Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522, T_ov = NaN ms, h3/h5/h7 = 0/0/0 %, thoi gian mo phong 86.8 s
+Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522 (xi = 0.707, fn = 4.5 Hz), h3/h5/h7 = 0/0/0 %, thoi gian mo phong 86.5 s
 Truoc t_en (cau diode): v_dc = 260.9 V, PLL f = 49.999 Hz
 Khoi dong: |i_s|max = 16.01 A, |i_s - i_s*|max = 6.80 A (50 ms dau)
 [50% tai] Vdc = 399.94 V, gon pp = 3.79 V, I1 = 7.19 A, P = 1007 W, PF = 0.9989, lech pha = 1.60 deg
@@ -52,7 +52,7 @@ Dat IEEE 1547 (50% tai): true
 Dat IEEE 1547 (100% tai): true
 
 === lưới 242 V (+10%)  (c_242) ===
-Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522, T_ov = NaN ms, h3/h5/h7 = 0/0/0 %, thoi gian mo phong 66.8 s
+Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522 (xi = 0.707, fn = 4.5 Hz), h3/h5/h7 = 0/0/0 %, thoi gian mo phong 87.3 s
 Truoc t_en (cau diode): v_dc = 316.5 V, PLL f = 49.999 Hz
 Khoi dong: |i_s|max = 11.57 A, |i_s - i_s*|max = 11.57 A (50 ms dau)
 [50% tai] Vdc = 399.98 V, gon pp = 3.71 V, I1 = 5.88 A, P = 1005 W, PF = 0.9984, lech pha = 1.97 deg
@@ -69,8 +69,8 @@ Dat IEEE 1547 (50% tai): true
 Dat IEEE 1547 (100% tai): true
 
 === điều khiển số (Tustin), lưới 220 V  (d_ideal) ===
-Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522, T_ov = NaN ms, h3/h5/h7 = 0/0/0 %, thoi gian mo phong 33.8 s
-DSP: PR Tustin, bu tre theta_d = 0, SOGI Tustin, ADC 12 bit
+Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522 (xi = 0.707, fn = 4.5 Hz), h3/h5/h7 = 0/0/0 %, thoi gian mo phong 39.9 s
+DSP: moi khau Tustin, ADC 12 bit
 Truoc t_en (cau diode): v_dc = 287.8 V, PLL f = 50.003 Hz
 Khoi dong: |i_s|max = 13.06 A, |i_s - i_s*|max = 9.71 A (50 ms dau)
 [50% tai] Vdc = 399.96 V, gon pp = 3.74 V, I1 = 6.47 A, P = 1006 W, PF = 0.9986, lech pha = 1.80 deg
@@ -87,8 +87,8 @@ Dat IEEE 1547 (50% tai): true
 Dat IEEE 1547 (100% tai): true
 
 === điều khiển số (Tustin), lưới có hài bậc 3, 5, 7  (d_harm) ===
-Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522, T_ov = NaN ms, h3/h5/h7 = 5/4/3 %, thoi gian mo phong 24.0 s
-DSP: PR Tustin, bu tre theta_d = 0, SOGI Tustin, ADC 12 bit
+Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522 (xi = 0.707, fn = 4.5 Hz), h3/h5/h7 = 5/4/3 %, thoi gian mo phong 25.8 s
+DSP: moi khau Tustin, ADC 12 bit
 Truoc t_en (cau diode): v_dc = 281.2 V, PLL f = 48.982 Hz
 Khoi dong: |i_s|max = 12.65 A, |i_s - i_s*|max = 8.08 A (50 ms dau)
 [50% tai] Vdc = 399.97 V, gon pp = 3.22 V, I1 = 6.42 A, P = 1006 W, PF = 0.9988, lech pha = 1.49 deg
@@ -105,8 +105,8 @@ Dat IEEE 1547 (50% tai): false
 Dat IEEE 1547 (100% tai): false
 
 === số, không lượng tử ADC – lưới có hài  (d_noadc) ===
-Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522, T_ov = NaN ms, h3/h5/h7 = 5/4/3 %, thoi gian mo phong 26.4 s
-DSP: PR Tustin, bu tre theta_d = 0, SOGI Tustin, ADC khong luong tu
+Notch = 0, FF e_n = 0, Kp_v = 0.2262 A/V, Ki_v = 4.522 (xi = 0.707, fn = 4.5 Hz), h3/h5/h7 = 5/4/3 %, thoi gian mo phong 24.1 s
+DSP: moi khau Tustin, ADC khong luong tu
 Truoc t_en (cau diode): v_dc = 281.2 V, PLL f = 48.982 Hz
 Khoi dong: |i_s|max = 12.65 A, |i_s - i_s*|max = 8.08 A (50 ms dau)
 [50% tai] Vdc = 399.97 V, gon pp = 3.23 V, I1 = 6.42 A, P = 1006 W, PF = 0.9988, lech pha = 1.49 deg

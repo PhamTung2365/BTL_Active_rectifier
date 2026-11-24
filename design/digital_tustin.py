@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """PHAN 5 (ban v7) - Bo dieu khien so: MOI KHAU roi rac hoa bang Tustin s = 2/Ts (z-1)/(z+1).
    PI ap, PR dong, SOGI, PI PLL, NCO. Khop simulation/params_sim.m, dsp_par.m, dsp_isr.m.
-   In he so sai phan, he so da chuan hoa (Digital PE tr. 45-46) va kiem tra on dinh mien z.
+   In he so sai phan, he so da chuan hoa (Digital PE tr. 45-46) va kiem tra on dinh (C Tustin x doi tuong x tre 1,5Ts).
    Ket qua: digital_tustin_output.txt, figures/fig5_current_loop_z.png
 """
 import os
@@ -24,12 +24,6 @@ Kp_p, Ki_p = 2 * zeta_p * wn_p, wn_p**2
 
 def tustin(num, den):
     b, a = signal.bilinear(num, den, fs=1 / Ts)
-    return b / a[0], a / a[0]
-
-
-def c2d_zoh(num, den):
-    b, a, _ = signal.cont2discrete((num, den), Ts, method="zoh")
-    b = np.trim_zeros(np.atleast_1d(np.squeeze(b)), "f")
     return b / a[0], a / a[0]
 
 
@@ -115,24 +109,24 @@ p(f"   PR    : b = [{f(np.array(PR_z[0])*I_b/U_b)}] (nhan I_b/U_b), a giu nguyen
 p(f"   PLL   : heso_P = Kp/(2 pi F_b) = {Kp_p/(2*np.pi*F_b):.4f}; heso_I = Ki Ts/(2 pi F_b) = {Ki_p*Ts/(2*np.pi*F_b):.4e}")
 p(f"   Khoi chia: m = u_s,pu (U_b/Udc_b) / u_dc,pu, U_b/Udc_b = {U_b/Udc_b:.2f};  TBPRD = {TBPRD:.0f}")
 
-# 6. On dinh mien z
-p("\n6. ON DINH MIEN z (doi tuong ZOH - mo hinh chinh xac cua doi tuong co mau, tre tinh toan z^-1)")
-Giv_Z = c2d_zoh([1.0], [L, rL]); DELAY = (np.array([1.0]), np.array([1.0, 0.0]))
+# 6. Kiem tra on dinh: bo dieu khien Tustin C(e^{jwTs}) x doi tuong lien tuc x tre 1,5Ts
+#    (tre 1,5Ts = 1 chu ky tinh toan + 0,5 chu ky do PWM giu gia tri) - giong gia thiet khi thiet ke o Phan 3
+p("\n6. KIEM TRA ON DINH: C_Tustin(e^{jwTs}) . G(jw) . e^{-jw 1,5Ts}  (w < pi/Ts)")
 w_lo = 2 * np.pi * np.logspace(-1, np.log10(fs / 2) - 1e-4, 300000)
 w_c = 2 * np.pi * np.logspace(-1, 5, 300000)
 Li_c = fr_s(PR_c, 1j * w_c) / (1j * w_c * L + rL) * np.exp(-1j * w_c * Td)
-Lol = zmul(PR_z, Giv_Z, DELAY); Li_z = fr_z(Lol, w_lo)
-for lab, Lw, ww in [("Vong dong lien tuc, tre 1,5Ts", Li_c, w_c), ("Vong dong so (PR Tustin)", Li_z, w_lo)]:
+Gdt = np.exp(-1j * w_lo * Td) / (1j * w_lo * L + rL)
+Li_z = fr_z(PR_z, w_lo) * Gdt
+for lab, Lw, ww in [("Vong dong, PR lien tuc", Li_c, w_c), ("Vong dong, PR Tustin", Li_z, w_lo)]:
     fc, pm, gm = margins(Lw, ww); p(f"   {lab:32s}: fc = {fc:7.1f} Hz, PM = {pm:5.1f} deg, GM = {gm:5.1f} dB")
-char_i = np.polyadd(Lol[1], Lol[0]); poles = np.roots(char_i)
-p(f"   Cuc kin vong dong: {np.array2string(poles, precision=5)}; max|z| = {np.max(np.abs(poles)):.5f}")
-Ti_z = (Lol[0], char_i)
-for lab, R_ in [("Vong ap so, 100% tai", R_load), ("Vong ap so, 50% tai", 2 * R_load), ("Vong ap so, P = const", None)]:
+Ti = Li_z / (1 + Li_z)
+for lab, R_ in [("Vong ap, PI Tustin, 100% tai", R_load), ("Vong ap, PI Tustin, 50% tai", 2 * R_load),
+                ("Vong ap, PI Tustin, P = const", None)]:
     pl = ([Kv], [1.0, 0.0]) if R_ is None else ([me * R_ / 4], [R_ * C / 2, 1.0])
-    fc, pm, gm = margins(fr_z(zmul(PI_z, Ti_z, c2d_zoh(*pl)), w_lo), w_lo)
+    fc, pm, gm = margins(fr_z(PI_z, w_lo) * Ti * fr_s(pl, 1j * w_lo), w_lo)
     p(f"   {lab:32s}: fc = {fc:7.2f} Hz, PM = {pm:5.1f} deg, GM = {gm:5.1f} dB")
-for lab, Lw in [("PLL lien tuc", fr_s(([Kp_p, Ki_p], [1.0, 0.0, 0.0]), 1j * w_lo)),
-                ("PLL so (PI + NCO Tustin, tre z^-1)", fr_z(zmul(PIp_z, NCO_z, DELAY), w_lo))]:
+for lab, Lw in [("PLL, PI + tich phan lien tuc", fr_s(([Kp_p, Ki_p], [1.0, 0.0, 0.0]), 1j * w_lo)),
+                ("PLL, PI + NCO Tustin, tre Ts", fr_z(zmul(PIp_z, NCO_z), w_lo) * np.exp(-1j * w_lo * Ts))]:
     fc, pm, gm = margins(Lw, w_lo); p(f"   {lab:32s}: fc = {fc:7.2f} Hz, PM = {pm:5.1f} deg")
 
 open(os.path.join(HERE, "digital_tustin_output.txt"), "w", encoding="utf-8").write("\n".join(out) + "\n")
@@ -140,12 +134,12 @@ open(os.path.join(HERE, "digital_tustin_output.txt"), "w", encoding="utf-8").wri
 # Hinh: Bode vong dong lien tuc (tre 1,5Ts) va so (Tustin)
 fig, (a1, a2) = plt.subplots(2, 1, figsize=(7.5, 5.8), sharex=True)
 for Lw, ww, lab, kw in [(Li_c, w_c, r"Liên tục, trễ $1{,}5T_s$", dict(color="C0")),
-                        (Li_z, w_lo, "Số: PR Tustin · ZOH · $z^{-1}$", dict(color="C3", ls="--"))]:
+                        (Li_z, w_lo, r"PR Tustin, trễ $1{,}5T_s$", dict(color="C3", ls="--"))]:
     k = ww / 2 / np.pi >= 10
     a1.semilogx(ww[k] / 2 / np.pi, 20 * np.log10(abs(Lw[k])), label=lab, **kw)
     a2.semilogx(ww[k] / 2 / np.pi, np.unwrap(np.angle(Lw[k])) / deg, label=lab, **kw)
 a1.axhline(0, color="k", lw=0.8); a2.axhline(-180, color="k", lw=0.8)
 a1.set_ylim(-40, 80); a2.set_ylim(-360, 0); a2.set_xlim(10, fs / 2)
 a1.set_ylabel("Biên độ (dB)"); a2.set_ylabel("Pha (độ)"); a2.set_xlabel("Tần số (Hz)")
-a1.set_title("Vòng dòng điện: liên tục và số (Tustin)"); a1.legend(fontsize=8); a1.grid(alpha=.3); a2.grid(alpha=.3)
+a1.set_title("Vòng dòng điện: PR liên tục và PR Tustin"); a1.legend(fontsize=8); a1.grid(alpha=.3); a2.grid(alpha=.3)
 fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig5_current_loop_z.png"))

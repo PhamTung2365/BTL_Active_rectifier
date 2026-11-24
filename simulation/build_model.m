@@ -175,7 +175,7 @@ blk(c, 'Clock', 'simulink/Sources/Clock', [20 110 50 140]);
 blk(c, 'u_dc* ramp', 'simulink/User-Defined Functions/Fcn', [80 105 240 145], 'Expr', ...
     'Vref0 + (Vdc - Vref0)*(u - t_en)/t_ramp');
 blk(c, 'Sat ramp', 'simulink/Discontinuities/Saturation', [260 110 290 140], 'UpperLimit', 'Vdc', 'LowerLimit', 'Vref0');
-blk(c, 'ZOH ref', 'simulink/Math Operations/Gain', [320 110 350 140], 'Gain', '1');
+blk(c, 'Ref', 'simulink/Math Operations/Gain', [320 110 350 140], 'Gain', '1');
 
 % ---- Loc Notch 100 Hz tren u_dc do ve (cau truc cai tien) ----
 % u_dc,f = u_dc + sw_notch*(G_N u_dc - u_dc)  -> sw_notch = 0: khong loc
@@ -315,10 +315,10 @@ for k = 1:numel(gotos)
         'GotoTag', gotos{k}, 'TagVisibility', 'global');
 end
 sl(c, 'From i_s', 1, 'ADC i_s', 1); sl(c, 'From v_dc', 1, 'ADC v_dc', 1); sl(c, 'From e_n', 1, 'ADC e_n', 1);
-sl(c, 'Clock', 1, 'u_dc* ramp', 1); sl(c, 'u_dc* ramp', 1, 'Sat ramp', 1); sl(c, 'Sat ramp', 1, 'ZOH ref', 1);
+sl(c, 'Clock', 1, 'u_dc* ramp', 1); sl(c, 'u_dc* ramp', 1, 'Sat ramp', 1); sl(c, 'Sat ramp', 1, 'Ref', 1);
 sl(c, 'ADC e_n', 1, 'SOGI-PLL', 1);
 sl(c, 'ADC v_dc', 1, 'Notch 100 Hz', 1);
-sl(c, 'ZOH ref', 1, 'Vctrl', 1); sl(c, 'Notch 100 Hz', 1, 'Vctrl', 2); sl(c, 'SOGI-PLL', 1, 'Vctrl', 3);
+sl(c, 'Ref', 1, 'Vctrl', 1); sl(c, 'Notch 100 Hz', 1, 'Vctrl', 2); sl(c, 'SOGI-PLL', 1, 'Vctrl', 3);
 sl(c, 'Vctrl', 1, 'Cctrl', 1); sl(c, 'ADC i_s', 1, 'Cctrl', 2); sl(c, 'ADC v_dc', 1, 'Cctrl', 3);
 sl(c, 'ADC e_n', 1, 'Cctrl', 4);
 sl(c, 'Cctrl', 1, 'Calc delay z^-1', 1); sl(c, 'Calc delay z^-1', 1, 'Unipolar PWM', 1);
@@ -326,7 +326,7 @@ sl(c, 'Enable (t_en)', 1, 'Unipolar PWM', 2);
 sl(c, 'Unipolar PWM', 1, 'Goto G', 1);
 add_line(c, 'Enable (t_en)/1', 'Vctrl/Enable', 'autorouting', 'on');
 add_line(c, 'Enable (t_en)/1', 'Cctrl/Enable', 'autorouting', 'on');
-sl(c, 'ZOH ref', 1, 'Goto v_ref', 1); sl(c, 'Vctrl', 2, 'Goto Im', 1); sl(c, 'Vctrl', 1, 'Goto i_ref', 1);
+sl(c, 'Ref', 1, 'Goto v_ref', 1); sl(c, 'Vctrl', 2, 'Goto Im', 1); sl(c, 'Vctrl', 1, 'Goto i_ref', 1);
 sl(c, 'Calc delay z^-1', 1, 'Goto m', 1); sl(c, 'SOGI-PLL', 2, 'Goto theta', 1); sl(c, 'SOGI-PLL', 3, 'Goto f_pll', 1);
 sl(c, 'Cctrl', 2, 'Goto us_ref', 1); sl(c, 'Enable (t_en)', 1, 'Goto EN', 1);
 sl(c, 'Notch 100 Hz', 1, 'Goto v_dcf', 1);

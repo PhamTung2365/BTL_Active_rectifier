@@ -11,21 +11,14 @@ P_dsp.udc_min = 50/Udc_b;
 P_dsp.kpv    = Kp_v*Udc_b/I_b;
 P_dsp.kiv    = Ki_v*Ts*Udc_b/I_b;
 P_dsp.im_max = Im_max/I_b;
-% PR dong dien: vao i (pu I_b) -> ra u_L* (pu U_b)
-P_dsp.kp     = Kp_i*I_b/U_b;
-P_dsp.kr     = Kr_i*I_b/U_b;
-P_dsp.w1     = w0;       P_dsp.wrc = wrc;
-P_dsp.thd    = sw_thd*1.5*w0*Ts;                       % bu tre tinh toan + PWM (rad)
-P_dsp.pr_method = pr_method;
-P_dsp.b_pr   = num_PR*I_b/U_b;   P_dsp.a_pr = den_PR;   % PR Tustin (biquad)
-% Notch 100 Hz (Tustin prewarp) tren u_dc
+% PR dong dien Tustin (biquad): vao i (pu I_b) -> ra u_L* (pu U_b)
+P_dsp.b_pr   = num_PR*I_b/U_b;   P_dsp.a_pr = den_PR;
+% Notch 100 Hz (Tustin) tren u_dc - huong cai tien, tat
 P_dsp.b_n    = num_N;    P_dsp.a_n = den_N;   P_dsp.sw_notch = sw_notch;
-% Feedforward e_n
+% Feedforward e_n - huong cai tien, tat
 P_dsp.sw_ff  = sw_ff;
 % SOGI Tustin + PLL (PI Tustin, NCO Tustin)
-P_dsp.k_sogi = k_sogi;   P_dsp.w0 = w0;
-P_dsp.sogi_method = sogi_method;
-P_dsp.b_d = num_D;  P_dsp.a_d = den_D;  P_dsp.b_q = num_Q;  P_dsp.a_q = den_Q;   % Tustin
+P_dsp.b_d = num_D;  P_dsp.a_d = den_D;  P_dsp.b_q = num_Q;  P_dsp.a_q = den_Q;
 P_dsp.f0     = f_n/F_b;
 P_dsp.kpp    = Kp_pll/(2*pi*F_b);
 P_dsp.kip    = Ki_pll*Ts/(2*pi*F_b);

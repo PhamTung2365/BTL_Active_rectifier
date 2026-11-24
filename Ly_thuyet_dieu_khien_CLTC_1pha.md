@@ -189,17 +189,17 @@ Chuẩn hóa ADC theo giá trị lớn nhất mạch đo ($I_{s,max}, U_{s,max},
 
 Tổ chức chương trình C2000 ([DPE] tr. 38–41): CPU khởi tạo ngoại vi, truyền thông, máy trạng thái (START/STOP/CONFIG/CHECKING); ngắt điều khiển (CLA Task 1) kích bởi PWM: đọc ADC → thuật toán (Clarke/Park/PLL/PI/PR) → cập nhật PWM.
 
-### 8.2. Gián đoạn hóa ([DPE] tr. 4–7)
+### 8.2. Gián đoạn hóa bằng Tustin ([DPE] tr. 6–7)
 
-| Phương pháp | Xấp xỉ tích phân | Ánh xạ | Giới hạn méo 3% |
-|---|---|---|---|
-| Euler lùi (chữ nhật) | $u_{I,k} = u_{I,k-1} + \frac{T_s}{T_i}e_{k-1}$ | $s = \frac{z-1}{zT_s}$ | $f_s/f > 20$ |
-| Euler tiến | $u_{I,k+1} = u_{I,k} + \frac{T_s}{T_i}e_k$ | $s = \frac{z-1}{T_s}$ | $f_s/f > 20$ |
-| **Tustin (hình thang)** | $u_{I,k} = u_{I,k-1} + \frac{T_s}{2T_i}(e_k + e_{k-1})$ | $\boxed{s = \frac{2}{T_s}\frac{z-1}{z+1}}$ | $f_s/f > 10$ |
+Tích phân xấp xỉ bằng hình thang:
 
-Tustin ánh xạ **toàn bộ nửa trái mặt phẳng s vào trong đường tròn đơn vị** ⇒ bộ điều khiển ổn định luôn cho bộ điều khiển số ổn định; trục $j\omega$ ánh xạ đúng lên đường tròn đơn vị ⇒ khâu cộng hưởng không bị thêm/bớt tắt dần.
+$$u_{I,k} = u_{I,k-1} + \frac{T_s}{2T_i}(e_k + e_{k-1}) \quad\Longleftrightarrow\quad \boxed{s = \frac{2}{T_s}\frac{z-1}{z+1}}$$
 
-**→ Trong bài thuyết trình chỉ dùng Tustin** (yêu cầu của giảng viên).
+Điều kiện dùng được (Bảng 3.1, méo ≤ 3%): $f_s/f > 10$, với $f$ là tần số đặc trưng của khâu. Ở đây $f_s/f$ = 20 (vòng dòng 1 kHz), 400 (PR, SOGI 50 Hz), 1000 (PLL 20 Hz), 4444 (vòng áp 4,5 Hz).
+
+Tustin ánh xạ **toàn bộ nửa trái mặt phẳng s vào trong đường tròn đơn vị** ⇒ bộ điều khiển liên tục ổn định thì bản số cũng ổn định; trục $j\omega$ ánh xạ đúng lên đường tròn đơn vị ⇒ khâu cộng hưởng không bị thêm/bớt tắt dần.
+
+**Mọi khâu (PI áp, PR, SOGI, PI của PLL, tích phân góc) đều rời rạc bằng Tustin** (yêu cầu của giảng viên).
 
 ### 8.3. PI rời rạc theo Tustin ([DPE] tr. 6)
 
@@ -234,7 +234,7 @@ Số liệu đề bài ($T_s$ = 50 µs, $K_r$ = 10 931, $\omega_{rc} = \pi$): $b
 - $H_q$: $b_0 = b_2 = k\omega^2/a_0 = 8{,}627\cdot10^{-5}$, $b_1 = 2b_0$
 - chung: $a_1 = -1{,}977787$, $a_2 = 0{,}978031$
 
-**Méo tần số (warping) của Tustin:** tần số tương tự $\omega_a$ hiện ra ở tần số số $\omega_d = \frac{2}{T_s}\arctan\frac{\omega_aT_s}{2}$. Với $f_s/f_1 = 400$: đỉnh cộng hưởng 50 Hz dời về **49,999 Hz** (lệch 0,001 Hz) — không đáng kể so với dải $\omega_{rc}$ = π rad/s (±0,5 Hz) ⇒ Tustin thường là đủ, không cần prewarp. (Prewarp chỉ là Tustin với $K = \omega_1/\tan(\omega_1T_s/2)$ thay cho $2/T_s$, nếu muốn đỉnh đúng 50,000 Hz.)
+**Méo tần số (warping) của Tustin:** tần số tương tự $\omega_a$ hiện ra ở tần số số $\omega_d = \frac{2}{T_s}\arctan\frac{\omega_aT_s}{2}$. Với $f_s/f_1 = 400$: đỉnh cộng hưởng 50 Hz dời về **49,999 Hz** (lệch 0,001 Hz) — không đáng kể so với dải $\omega_{rc}$ = π rad/s (±0,5 Hz), $|C|$ tại 50 Hz vẫn bằng bản liên tục (1771).
 
 **Tích phân góc PLL** theo Tustin: $\theta_k = \theta_{k-1} + \frac{T_s}{2}(\omega_k + \omega_{k-1})$.
 
@@ -244,11 +244,11 @@ Biến trong DSP chia cho giá trị cơ sở (giá trị lớn nhất của m�
 
 $$heso\_P = K_P\frac{U_{dc,max}}{I_{s,max}},\qquad heso\_I = K_iT_s\frac{U_{dc,max}}{I_{s,max}}$$
 
-(macro `PI_NORMAL_MACRO`: `heso_P = Kp·IN_max/OUT_max`, `heso_I = Ki·Ts·IN_max/OUT_max`, đầu ra giới hạn ±1). Khi dùng Tustin, hệ số tích phân là $K_iT_s/2$ nhân với $(e_k + e_{k-1})$.
+(macro `PI_NORMAL_MACRO`: `heso_P = Kp·IN_max/OUT_max`, `heso_I = Ki·Ts·IN_max/OUT_max`, đầu ra giới hạn ±1). Với Tustin, hệ số tích phân là $heso\_I/2$ nhân với $(e_k + e_{k-1})$.
 
-### 8.6. PR trong tài liệu số ([DPE] tr. 9)
+### 8.6. Kiểm tra ổn định của bản số
 
-Bài giảng vẽ PR dạng **hai khâu tích phân** ($K_I$ → $\frac{1}{s}$, hồi tiếp $\omega_1^2\frac{1}{s}$), bản số dùng $\frac{T_s}{1-z^{-1}}$ (ghi "Backward-Euler") và khâu bù trễ $\cos\theta_d$, $\omega_1\sin\theta_d$. **Đây là phương pháp Euler — không dùng trong bài thuyết trình** theo yêu cầu chỉ dùng Tustin; thay bằng biquad Tustin ở mục 8.4.
+Tần số cắt của các vòng đều ≤ $f_s/20$, nên kiểm tra bằng đáp ứng tần số: bộ điều khiển Tustin $C(e^{j\omega T_s})$ × đối tượng liên tục × trễ $e^{-j\omega\,1{,}5T_s}$ (1 chu kỳ tính toán + 0,5 chu kỳ do PWM giữ giá trị), xét với $\omega < \pi/T_s$. Kết quả (`design/digital_tustin_output.txt`): vòng dòng $f_c$ = 1000 Hz, PM = 60,0°, GM = 10,4 dB — trùng thiết kế liên tục.
 
 ---
 
@@ -272,10 +272,4 @@ Bài giảng vẽ PR dạng **hai khâu tích phân** ($K_I$ → $\frac{1}{s}$, 
 | 4 | 9, 10 | Thêm trễ số $1{,}5T_s$ vào $G_{dt}$ | Bài giảng không xét trễ | Giữ được (mở rộng hợp lý, PM 60° có tính trễ) nhưng nói rõ là bổ sung so với bài giảng |
 | 5 | 12, 13 | SOGI $k = \sqrt2$ ($\xi = 1/\sqrt2$, dạng $2\xi\omega_n$) | $k\omega$ với $k$ = 0,71 | Viết SOGI theo dạng $k\omega$ của bài giảng; nêu lý do chọn $k$ = √2 (giá trị phổ biến) hoặc đổi sang 0,71 như bài giảng |
 | 6 | 7–13, 41 | Trích công thức theo giáo trình 2019 “(9.82)…(9.109)”, “mục 9.4.2” | Bài giảng [CT] | Đổi tham chiếu sang trang bài giảng ([CT] tr. 17, 25–29) |
-| 7 | 29 | Bảng chọn Euler lùi / Euler tiến / Tustin cho từng khâu | Chỉ dùng Tustin | Bỏ bảng so sánh; chỉ còn: “mọi khâu rời rạc bằng Tustin, $f_s/f$ ≥ 20 > 10” |
-| 8 | 30 | PI áp sai phân Euler lùi | Tustin | Viết lại theo mục 8.3 |
-| 9 | 31, 32 | PR hai tích phân (Euler) + bù trễ $\theta_d$; bảng so sánh 5 phương pháp | Tustin | Thay bằng biquad Tustin (mục 8.4); bỏ bảng so sánh, có thể giữ 1 dòng “warping 0,001 Hz ⇒ không cần prewarp” |
-| 10 | 33 | So sánh SOGI Euler với Tustin; PLL & NCO Euler lùi | Tustin | Chỉ giữ SOGI Tustin; PI PLL và tích phân góc theo Tustin |
-| 11 | 34 | Hệ số chuẩn hóa: $\omega_1T_s$, $\cos\theta_d$, $\sin\theta_d$, Euler | Tustin | Thay bằng hệ số biquad PR/SOGI và $heso\_I = K_iT_s/2$ |
-| 12 | 35, 36, 39 | Bảng “hai tích phân / Tustin”; tùy chọn “SOGI Euler”, “tắt bù trễ” | Tustin | Chỉ giữ dòng Tustin. Kiểm tra z dùng mô hình ZOH của **đối tượng** — đây không phải cách rời rạc bộ điều khiển nên giữ được, nhưng cần nói rõ |
-| 13 | 37–40, 44 | Kết quả số và kết luận ghi “PR hai khâu tích phân; SOGI Tustin + prewarp” | Tustin | Chạy lại mô phỏng số với toàn bộ Tustin, cập nhật số liệu và giả mã ISR |
+| 7 | 29–40, 44 | Phần 5 dùng nhiều cách gián đoạn hóa khác nhau | Chỉ dùng Tustin | Viết lại toàn bộ Phần 5 theo mục 8 (nội dung từng slide trong `Noi_dung_sua_slide_v4.md`); mô phỏng số đã chạy lại với toàn bộ Tustin |
