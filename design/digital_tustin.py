@@ -120,8 +120,8 @@ Li_z = fr_z(PR_z, w_lo) * Gdt
 for lab, Lw, ww in [("Vong dong, PR lien tuc", Li_c, w_c), ("Vong dong, PR Tustin", Li_z, w_lo)]:
     fc, pm, gm = margins(Lw, ww); p(f"   {lab:32s}: fc = {fc:7.1f} Hz, PM = {pm:5.1f} deg, GM = {gm:5.1f} dB")
 Ti = Li_z / (1 + Li_z)
-for lab, R_ in [("Vong ap, PI Tustin, 100% tai", R_load), ("Vong ap, PI Tustin, 50% tai", 2 * R_load),
-                ("Vong ap, PI Tustin, P = const", None)]:
+# tai mo phong la nguon dong i_t -> doi tuong Kv/s o moi muc tai; tai R chi de doi chieu
+for lab, R_ in [("Vong ap, PI Tustin, tai nguon dong", None), ("(doi chieu) Vong ap, tai R 80 Ohm", R_load)]:
     pl = ([Kv], [1.0, 0.0]) if R_ is None else ([me * R_ / 4], [R_ * C / 2, 1.0])
     fc, pm, gm = margins(fr_z(PI_z, w_lo) * Ti * fr_s(pl, 1j * w_lo), w_lo)
     p(f"   {lab:32s}: fc = {fc:7.2f} Hz, PM = {pm:5.1f} deg, GM = {gm:5.1f} dB")

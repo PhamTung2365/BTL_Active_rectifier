@@ -31,8 +31,7 @@ Dieu kien Bang 3.1 (Tustin can f_s/f > 10):
 6. KIEM TRA ON DINH: C_Tustin(e^{jwTs}) . G(jw) . e^{-jw 1,5Ts}  (w < pi/Ts)
    Vong dong, PR lien tuc          : fc =  1000.1 Hz, PM =  60.0 deg, GM =  10.4 dB
    Vong dong, PR Tustin            : fc =  1000.0 Hz, PM =  60.0 deg, GM =  10.4 dB
-   Vong ap, PI Tustin, 100% tai    : fc =    6.77 Hz, PM =  79.4 deg, GM =  48.2 dB
-   Vong ap, PI Tustin, 50% tai     : fc =    6.92 Hz, PM =  72.4 deg, GM =  48.2 dB
-   Vong ap, PI Tustin, P = const   : fc =    6.97 Hz, PM =  65.1 deg, GM =  48.2 dB
+   Vong ap, PI Tustin, tai nguon dong: fc =    6.97 Hz, PM =  65.1 deg, GM =  48.2 dB
+   (doi chieu) Vong ap, tai R 80 Ohm: fc =    6.77 Hz, PM =  79.4 deg, GM =  48.2 dB
    PLL, PI + tich phan lien tuc    : fc =   31.17 Hz, PM =  65.7 deg
    PLL, PI + NCO Tustin, tre Ts    : fc =   31.17 Hz, PM =  65.1 deg

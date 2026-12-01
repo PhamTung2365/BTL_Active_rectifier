@@ -53,13 +53,12 @@ blk(hb, 'H-bridge S1..S4', 'spsUniversalBridgeLib/Universal Bridge', [620 80 720
 if ESR > 0, cb = {'BranchType', 'RC', 'Resistance', 'ESR'}; else, cb = {'BranchType', 'C'}; end
 blk(hb, 'Cdc', 'spsSeriesRLCBranchLib/Series RLC Branch', [800 110 830 170], ...
     cb{:}, 'Capacitance', 'C', 'Setx0', 'on', 'InitialVoltage', 'Vc0', 'Orientation', 'down');
-blk(hb, 'R 50% (fixed)', 'spsSeriesRLCBranchLib/Series RLC Branch', [940 110 970 170], ...
-    'BranchType', 'R', 'Resistance', '2*R_load', 'Orientation', 'down');
-% khoa ly tuong (Breaker cua SPS chi cat khi dong qua 0 nen khong cat duoc dong mot chieu)
-blk(hb, 'Breaker', 'spsIdealSwitchLib/Ideal Switch', [1060 30 1110 70], ...
-    'IC', '0', 'Ron', '1e-3', 'Rs', '1e6', 'Cs', 'inf', 'Measurements', 'off');
-blk(hb, 'R 50% (step)', 'spsSeriesRLCBranchLib/Series RLC Branch', [1160 110 1190 170], ...
-    'BranchType', 'R', 'Resistance', '2*R_load', 'Orientation', 'down');
+% Tai mot chieu: nguon dong i_t (nhu Hinh 5.15 bai giang), 50% tai = I_load/2, 100% tai = I_load
+blk(hb, 'Load i_t', 'spsControlledCurrentSourceLib/Controlled Current Source', [1060 110 1100 170], ...
+    'Initialize', 'off', 'Orientation', 'down');
+blk(hb, 'i_t gain', 'simulink/Math Operations/Gain', [1020 -45 1050 -25], 'Gain', 'I_load/2');
+blk(hb, 'i_t 50%', 'simulink/Sources/Constant', [1020 10 1050 30], 'Value', 'I_load/2');
+blk(hb, 'i_t sum', 'simulink/Math Operations/Sum', [1080 -30 1100 -10], 'Inputs', '++');
 blk(hb, 'v_dc meas', 'spsVoltageMeasurementLib/Voltage Measurement', [1320 110 1360 170]);
 blk(hb, 'e_n meas', 'spsVoltageMeasurementLib/Voltage Measurement', [180 110 220 170]);
 blk(hb, 'Load up', 'simulink/Sources/Step', [900 -80 930 -50], 'Time', 't_up', 'Before', '0', 'After', '1');
@@ -78,7 +77,10 @@ sl(hb, 'e_n meas', 1, 'Goto e_n', 1);
 sl(hb, 'v_dc meas', 1, 'Goto v_dc', 1);
 sl(hb, 'Load up', 1, 'Load cmd', 1);
 sl(hb, 'Load down', 1, 'Load cmd', 2);
-sl(hb, 'Load cmd', 1, 'Breaker', 1);
+sl(hb, 'Load cmd', 1, 'i_t gain', 1);
+sl(hb, 'i_t gain', 1, 'i_t sum', 1);
+sl(hb, 'i_t 50%', 1, 'i_t sum', 2);
+sl(hb, 'i_t sum', 1, 'Load i_t', 1);
 % nhanh AC: e_n(+) -> do dong -> L, rL -> diem a ; diem b -> e_n(-)
 % (RConn cua Controlled Voltage Source la cuc "+")
 pl(hb, 'Grid e_n', 'R', 1, 'i_s meas', 'L', 1);
@@ -91,11 +93,8 @@ pl(hb, 'e_n meas', 'L', 2, 'Grid e_n', 'L', 1);
 % phia DC
 pl(hb, 'H-bridge S1..S4', 'R', 1, 'Cdc', 'L', 1);
 pl(hb, 'H-bridge S1..S4', 'R', 2, 'Cdc', 'R', 1);
-pl(hb, 'Cdc', 'L', 1, 'R 50% (fixed)', 'L', 1);
-pl(hb, 'Cdc', 'R', 1, 'R 50% (fixed)', 'R', 1);
-pl(hb, 'Cdc', 'L', 1, 'Breaker', 'L', 1);
-pl(hb, 'Breaker', 'R', 1, 'R 50% (step)', 'L', 1);
-pl(hb, 'R 50% (step)', 'R', 1, 'Cdc', 'R', 1);
+pl(hb, 'Cdc', 'L', 1, 'Load i_t', 'L', 1);
+pl(hb, 'Cdc', 'R', 1, 'Load i_t', 'R', 1);
 pl(hb, 'v_dc meas', 'L', 1, 'Cdc', 'L', 1);
 pl(hb, 'v_dc meas', 'L', 2, 'Cdc', 'R', 1);
 

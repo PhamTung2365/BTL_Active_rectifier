@@ -84,7 +84,7 @@ for wn = {'half', 'full'}
     p('Dat IEEE 1547 (%s tai): %s\n', strrep(strrep(wn{1}, 'half', '50%'), 'full', '100%'), string(ok));
 end
 
-if o.plot, make_plots([prefix name], label, S, M, W, t_en, t_up, t_down, Vdc); end
+if o.plot, scope_plots([prefix name], label, S, M, W, t_en, t_up, t_down, Vdc); end
 S.W = W;
 end
 

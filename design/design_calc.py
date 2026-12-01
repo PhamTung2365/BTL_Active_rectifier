@@ -221,19 +221,19 @@ print(f"Notch: wN = {wN:.1f} rad/s (100 Hz), Q = {Q_N}")
 def G_vi_R2(s):                                  # tai 50% (R = 160 Ohm)
     return Vm * 2 * R_load / (2 * Vdc * (2 * R_load * C * s + 2))
 w2 = np.logspace(-1, 4.5, 200000)
-for lab, fun in [("PI * Gv (tai 100%)", lambda s: G_PI_v(s) * G_vi_R(s)),
-                 ("+ vong dong, tai 100%", lambda s: G_PI_v(s) * G_N(s) * T_i(s) * G_vi_R(s)),
-                 ("+ vong dong, tai 50%", lambda s: G_PI_v(s) * G_N(s) * T_i(s) * G_vi_R2(s)),
-                 ("+ vong dong, tai P=const", lambda s: G_PI_v(s) * G_N(s) * T_i(s) * G_vi(s))]:
+# Tai mo phong: nguon dong i_t (Hinh 5.15 bai giang) -> doi tuong dung la khau tich phan Kv/s o moi muc tai
+for lab, fun in [("PI * Gv (tai nguon dong i_t)", lambda s: G_PI_v(s) * G_vi(s)),
+                 ("+ vong dong, tai nguon dong i_t", lambda s: G_PI_v(s) * G_N(s) * T_i(s) * G_vi(s)),
+                 ("(doi chieu) + vong dong, tai R 80 Ohm", lambda s: G_PI_v(s) * G_N(s) * T_i(s) * G_vi_R(s))]:
     wc, pm, gm = margins(fun, w2)
-    print(f"  {lab:34s}: fc = {wc/2/np.pi:6.2f} Hz, PM = {pm:5.1f} deg, GM = {gm:5.1f} dB")
-print(f"  Ti so bang thong vong dong / vong ap = {fc_i/ (margins(lambda s: G_PI_v(s)*G_vi_R(s), w2)[0]/2/np.pi):.0f}")
+    print(f"  {lab:38s}: fc = {wc/2/np.pi:6.2f} Hz, PM = {pm:5.1f} deg, GM = {gm:5.1f} dB")
+print(f"  Ti so bang thong vong dong / vong ap = {fc_i/ (margins(lambda s: G_PI_v(s)*G_vi(s), w2)[0]/2/np.pi):.0f}")
 print(f"  Gon 100 Hz bien do {dV_pp/2:.2f} V qua Kp_v neu khong co notch: dao dong Im* {Kp_v*dV_pp/2:.2f} A "
       f"-> hai bac 3 ~ {Kp_v*dV_pp/4/Ipk_n*100:.1f}% dong dinh, lech pha co ban ~ {np.degrees(np.arcsin(Kp_v*dV_pp/4/Ipk_n)):.1f} deg")
 print("  So sanh lua chon fn (xi = 0,707):")
 for fn_ in (3.0, 4.0, 4.5, 5.0, 6.0):
     wn_ = 2 * np.pi * fn_; kp_ = 2 * xi_v * wn_ / Kv; ki_ = wn_**2 / Kv
-    wc_, pm_, _ = margins(lambda s: (kp_ + ki_ / s) * T_i(s) * G_vi_R(s), w2)
+    wc_, pm_, _ = margins(lambda s: (kp_ + ki_ / s) * T_i(s) * G_vi(s), w2)
     print(f"    fn = {fn_:.1f} Hz: Kp_v = {kp_:.3f}, Ki_v = {ki_:.2f}, fc = {wc_/2/np.pi:.1f} Hz, PM = {pm_:.0f} deg, "
           f"H3 ~ {kp_*dV_pp/4/Ipk_n*100:.1f}%")
 # Khu nhieu luoi cua vong dong (khong feedforward): I_h = E_h |G_iv| / |1 + PR G_dt|
@@ -246,7 +246,7 @@ for h in (1, 3, 5, 7):
 # Suy giam cua notch tai 99, 100, 101 Hz va pha tai fc
 for f_ in (99, 101):
     print(f"  |Notch(j2pi{f_})| = {20*np.log10(abs(G_notch(1j*2*np.pi*f_))):.1f} dB")
-wcv = margins(lambda s: G_PI_v(s) * G_vi_R(s), w2)[0]
+wcv = margins(lambda s: G_PI_v(s) * G_vi(s), w2)[0]
 print(f"  pha notch tai fc_v = {np.angle(G_notch(1j*wcv))/deg:.2f} deg")
 Im_lim = 20.0
 print(f"  Gioi han Im* = {Im_lim} A  (dinh dong can thiet lon nhat {Ipk_max:.2f} A)")
@@ -307,11 +307,9 @@ a1.legend(fontsize=8); fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_PR
 # --- Hinh 3: Bode vong dien ap ---
 wv = np.logspace(0, 3.5, 20000)
 fig, (a1, a2) = plt.subplots(2, 1, figsize=(7.5, 6), sharex=True)
-bode_plot(a1, a2, lambda s: G_PI_v(s) * G_vi_R(s), wv, r"PI·$G_v$ (tải 100%)", color="C0")
-bode_plot(a1, a2, lambda s: G_PI_v(s) * G_N(s) * T_i(s) * G_vi_R(s), wv,
-          r"PI·$G_N$·$T_i$·$G_v$ (tải 100%)", color="C3", ls="--")
+bode_plot(a1, a2, lambda s: G_PI_v(s) * G_vi(s), wv, r"PI·$K_v/s$ (tải nguồn dòng)", color="C0")
 bode_plot(a1, a2, lambda s: G_PI_v(s) * G_N(s) * T_i(s) * G_vi(s), wv,
-          r"PI·$G_N$·$T_i$·$K_v/s$ (P = const)", color="C2", ls=":")
+          r"PI·$T_i$·$K_v/s$ (có vòng dòng)", color="C3", ls="--")
 a1.axhline(0, color="k", lw=0.8); a2.axhline(-180, color="k", lw=0.8)
 a1.set_ylabel("Biên độ (dB)"); a2.set_ylabel("Pha (độ)"); a2.set_xlabel("Tần số (Hz)")
 a1.set_ylim(-80, 60); a2.set_ylim(-360, 0)
@@ -331,7 +329,7 @@ def simulate(t_end=1.0, dt=2e-6, events=None):
     sa = sb = 0.0                   # SOGI: v', qv'
     th = 0.0; xi_p = 0.0            # PLL
     th_g = 0.0
-    U = U_n; R = R_load * 2         # bat dau 50% tai
+    U = U_n; It = I_load / 2        # tai nguon dong i_t, bat dau 50% tai
     Vref0, Vref1, t_ramp = Vm * 0.95, Vdc, 0.15
     rec = {k: np.zeros(n // 10) for k in ("t", "i", "iref", "v", "e", "Im")}
     delay_buf = [0.0] * int(round(Td / dt))
@@ -341,7 +339,7 @@ def simulate(t_end=1.0, dt=2e-6, events=None):
             for (te, key, val) in events:
                 if abs(t - te) < dt / 2:
                     if key == "U": U = val
-                    if key == "R": R = val
+                    if key == "I": It = val
         th_g += w0 * dt
         e = math.sqrt(2) * U * math.sin(th_g)
         # SOGI
@@ -377,7 +375,7 @@ def simulate(t_end=1.0, dt=2e-6, events=None):
         delay_buf.append(m); m_d = delay_buf.pop(0)
         us = m_d * v
         di = (e - rL * i - us) / L
-        dv = (m_d * i - v / R) / C
+        dv = (m_d * i - It) / C
         i += di * dt; v += dv * dt
         if k % 10 == 0:
             j = k // 10
@@ -389,7 +387,7 @@ def simulate(t_end=1.0, dt=2e-6, events=None):
 print("\n" + "=" * 70)
 print("KIEM TRA SO BO BANG MO HINH TRUNG BINH (averaged, co tre 1.5Ts)")
 print("=" * 70)
-ev = [(0.40, "R", R_load), (0.90, "U", U_min), (1.40, "U", U_max)]
+ev = [(0.40, "I", I_load), (0.90, "U", U_min), (1.40, "U", U_max)]
 r = simulate(1.9, 2e-6, ev)
 t = r["t"]
 def stat(t0, t1):
