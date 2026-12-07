@@ -1,7 +1,8 @@
-function bode_draw(f, sys, w, names, ttl)
+function bode_draw(f, sys, w, names, ttl, cols)
 %% VE BODE (Hz) GIONG bodeplot CUA MATLAB: 2 truc bien do (dB) / pha (deg), luoi, chu thich
 %  Dung bode() lay du lieu roi ve truc tiep (bodeplot khong hien net khi chay matlab -batch, figure an)
-cols = [0 0.447 0.741; 0.85 0.325 0.098; 0.466 0.674 0.188];
+%  cols (tuy chon): mau tung duong, moi hang mot mau RGB
+if nargin < 6, cols = [0 0.447 0.741; 0.85 0.325 0.098; 0.466 0.674 0.188]; end
 tl = tiledlayout(f, 2, 1, 'TileSpacing', 'compact', 'Padding', 'compact');
 a1 = nexttile(tl); a2 = nexttile(tl);
 M = []; P = [];

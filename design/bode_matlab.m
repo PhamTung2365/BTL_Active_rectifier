@@ -15,8 +15,9 @@ opt.Title.String = ''; opt.XLabel.String = 'Tần số'; opt.YLabel.String = {'B
 f = figure('Visible', 'off', 'Color', 'w', 'Position', [0 0 1000 760]);
 opt.XLim = [10 1e5];
 [~, pm0, ~, wc0] = margin(Gpr*Giv); [gm1, pm1, wg1, wc1] = margin(Gpr*Gdt);
-bode_draw(f, {Gpr*Giv, Gpr*Gdt}, 2*pi*logspace(1, 4, 3000), {'G_{PR}G_{iv} (không trễ)', 'G_{PR}G_{iv}e^{-sT_d} (trễ 1,5T_s)'}, ...
-  sprintf('Vòng dòng điện: f_c = %.0f Hz; PM = %.1f° (không trễ), %.1f° (trễ 1,5T_s); GM = %.1f dB', wc1/2/pi, pm0, pm1, 20*log10(gm1)));
+red = [0.85 0.325 0.098];                         % chi ve truong hop co tre (mau cam do)
+bode_draw(f, {Gpr*Gdt}, 2*pi*logspace(1, 4, 3000), {'G_{PR}G_{iv}e^{-sT_d} (trễ 1,5T_s)'}, ...
+  sprintf('Vòng dòng điện (trễ 1,5T_s): f_c = %.0f Hz; PM = %.1f°; GM = %.1f dB', wc1/2/pi, pm1, 20*log10(gm1)), red);
 annotate_margins(f, wc1/2/pi, pm1, wg1/2/pi, 20*log10(gm1));
 drawnow; exportgraphics(f, fullfile(fig, 'fig_current_loop_bode.png'), 'Resolution', 150); close(f);
 
@@ -29,8 +30,8 @@ opt.XLim = [0.1 1e3];
 [gmv, pmv, wgv, wcv] = margin(minreal(Gpi*Ti*Gv));
 fc_v = wcv/2/pi; f180 = wgv/2/pi; GMdb = 20*log10(gmv);
 fmax = 10^ceil(log10(f180*2));                     % mo rong truc tan so qua diem pha -180 do
-bode_draw(f, {Gpi*Gv, Gpi*Ti*Gv}, 2*pi*logspace(-1, log10(fmax), 3000), {'G_{PI}K_v/s', 'G_{PI}T_iK_v/s (có vòng dòng)'}, ...
-  sprintf('Vòng điện áp (tải nguồn dòng): K_p = %.3f, K_i = %.2f; f_c = %.1f Hz, PM = %.1f°, GM = %.1f dB', Kp_v, Ki_v, fc_v, pmv, GMdb));
+bode_draw(f, {Gpi*Ti*Gv}, 2*pi*logspace(-1, log10(fmax), 3000), {'G_{PI}T_iK_v/s (có vòng dòng, trễ 1,5T_s)'}, ...
+  sprintf('Vòng điện áp (tải nguồn dòng): K_p = %.3f, K_i = %.2f; f_c = %.1f Hz, PM = %.1f°, GM = %.1f dB', Kp_v, Ki_v, fc_v, pmv, GMdb), red);
 annotate_margins(f, fc_v, pmv, f180, GMdb);
 fprintf('Vong ap: f_180 = %.1f Hz, GM = %.1f dB\n', f180, GMdb);
 drawnow; exportgraphics(f, fullfile(fig, 'fig_voltage_loop_bode.png'), 'Resolution', 150); close(f);

@@ -11,8 +11,16 @@ f_n    = 50;               % Hz
 w0     = 2*pi*f_n;
 Vm     = sqrt(2)*U_n;      % 311.1 V
 P      = 2000;             % W
-L      = 5e-3;             % H
-rL     = 0.1;              % Ohm
+% Mach loc LCL (design/lcl_design.m, theo tai lieu Filter Design - PELAB):
+%   Li phia bo bien doi, Cf noi tiep Rd (damping), Lg phia luoi; f_res = 4,8 kHz
+Li     = 1.0e-3;  rLi = 0.06;   % H, Ohm - dap mach dong 19 % (don cuc, 2 f_s)
+Lg     = 0.5e-3;  rLg = 0.04;   % H, Ohm - suy giam song hai 2 f_s xuong ~1 %
+Cf     = 3.3e-6;               % F - 2,5 % Cb
+Rd     = 3.3;                  % Ohm - 1/(3 w_res Cf)
+f_res  = sqrt((Li + Lg)/(Li*Lg*Cf))/(2*pi);
+% Thiet ke dieu khien theo mo hinh loc L tuong duong (tan so thap): L = Li + Lg
+L      = Li + Lg;          % 1,5 mH
+rL     = rLi + rLg;        % 0,1 Ohm
 C      = 2200e-6;          % F
 Vdc    = 400;              % V
 R_load = Vdc^2/P;          % 80 Ohm (tai R tuong duong, chi de doi chieu)
@@ -31,13 +39,19 @@ ESR    = 0;                % Ohm - dien tro noi tiep tu Cdc (0 = tu ly tuong)
 U_grid = U_n;  f_grid = f_n;
 h3 = 0;  h5 = 0;  h7 = 0;  % luoi ly tuong (run_case.m ghi de theo kich ban)
 
-%% 3. Vong dong dien - PR (fc = 1 kHz, PM = 60 deg tinh ca tre Td) - muc 3.4
-fc_i = 1000;  wc_i = 2*pi*fc_i;  PM_i = 60;
+%% 3. Vong dong dien - PR (fc = f_res/10 = 500 Hz, PM = 60 deg tinh ca tre Td) - muc 3.4
+fc_i = 500;  wc_i = 2*pi*fc_i;  PM_i = 60;
 Gc   = exp(-1j*wc_i*Td)/(1j*wc_i*L + rL);
 Ac   = PM_i - (angle(Gc)*180/pi + 180);
-Kp_i = cosd(Ac)/abs(Gc);                              % 31.37
-Kr_i = tand(-Ac)*Kp_i*(wc_i^2 - w0^2)/wc_i;           % 1.093e4
+Kp_i = cosd(Ac)/abs(Gc);                              % 4.49
+Kr_i = tand(-Ac)*Kp_i*(wc_i^2 - w0^2)/wc_i;           % 4461 (Kir = Kr_i/(2 wrc) = 710)
 wrc  = pi;                                            % PR khong ly tuong
+% Bo khu hai (PR mo rong theo bai giang): PR(s) + sum_k K_ir,k s/(s^2 + (k w1)^2), thuc te K_ir,k = K_ir/k
+% Dang khong ly tuong nhu PR: G_k = 2 K_ir,k wrc s/(s^2 + 2 wrc s + (k w0)^2); giu bac le duoi f_c: k = 3, 5, 7
+% K_ir,k = 237/142/101: PM 48,1 deg, GM 12,3 dB (LCL + tre 1,5Ts) - design/hc_design.m
+sw_hc  = 1;  H_hc = [3 5 7];
+sw_pre = 1;                                           % ban so: nap truoc PR bang -e_n khi cho phep PWM
+K_hc   = (Kr_i/(2*wrc))./H_hc;
 
 %% 4. Vong dien ap - PI gan cuc (bai giang Control of DC_AC tr. 26-27) - muc 3.5
 %  Doi tuong: khau tich phan G_v(s) = V_g/(C V_dc s), V_g = E/2 (i_s* = I.sin(theta), I la bien do)
@@ -49,7 +63,8 @@ Kv_s   = (Vm/2)/(C*Vdc);                              % 176.8 1/s.(V/A)
 xi_v   = 0.707;  fn_v = 4.5;                          % H3 do gon 100 Hz ~ 3,2% < 4%
 Kp_v   = 2*xi_v*(2*pi*fn_v)/Kv_s;                     % 0.226 A/V
 Ki_v   = (2*pi*fn_v)^2/Kv_s;                          % 4.52 A/(V.s)
-Im_max = 20;                                          % A
+Im_max = 20;                                          % A - gioi han I_m* trong [-Im_max, Im_max]
+                                                      %     (am = nghich luu, tra cong suat ve luoi)
 
 %% 4b. Huong cai tien (tat): loc Notch 100 Hz + feedforward e_n
 sw_notch = 0;  sw_ff = 0;                             % 0 = cau truc bai giang
@@ -79,10 +94,18 @@ I_b    = 20;                    % A   - dong luoi +-20 A  (luong cuc)
 U_b    = 450;                   % V   - dien ap luoi +-450 V (luong cuc)
 Udc_b  = 500;                   % V   - dien ap DC 0..500 V (don cuc)
 F_b    = 100;                   % Hz  - tan so
-% Moi khau deu roi rac hoa bang Tustin s = 2/Ts (z-1)/(z+1): PI ap, PR, SOGI, PI PLL, NCO (va Notch neu bat)
+% Hai toc do trich mau (theo y kien GV): ngat ADC moi Ts = 50 us -> vong dong (PR + khu hai), SOGI-PLL;
+% vong ap (PI, Notch neu bat) chay moi Tv = 1 ms (= 20 Ts, CPU timer / dem ngat)
+Tv = 1e-3;
+% Moi khau deu roi rac hoa bang Tustin s = 2/T (z-1)/(z+1): PI ap (Tv), PR, khu hai, SOGI, PI PLL, NCO (Ts)
 opt_t = c2dOptions('Method', 'tustin');
 [num_PR, den_PR] = tfdata(c2d(tf(num_PRc, den_PRc), Ts, opt_t), 'v');
-[num_N,  den_N ] = tfdata(c2d(tf(num_Nc, den_Nc), Ts, opt_t), 'v');
+num_HC = zeros(3, 3);  den_HC = zeros(3, 3);
+for jh = 1:numel(H_hc)
+    [nh, dh] = tfdata(c2d(tf([2*K_hc(jh)*wrc 0], [1 2*wrc (H_hc(jh)*w0)^2]), Ts, opt_t), 'v');
+    num_HC(jh, :) = nh;  den_HC(jh, :) = dh;
+end
+[num_N,  den_N ] = tfdata(c2d(tf(num_Nc, den_Nc), Tv, opt_t), 'v');
 [num_D,  den_D ] = tfdata(c2d(tf(num_Dc, den_Dc), Ts, opt_t), 'v');
 [num_Q,  den_Q ] = tfdata(c2d(tf(num_Qc, den_Qc), Ts, opt_t), 'v');
 
@@ -96,6 +119,9 @@ t_ramp  = 0.15;          % ... len 400 V trong 0.15 s
 t_up    = 0.60;          % dong them 50% tai (50% -> 100%)
 t_down  = 1.00;          % cat 50% tai (100% -> 50%)
 t_end   = 1.30;
+% Kich ban nghich luu (tat mac dinh): tai t_rev dong tai DC doi thanh I_rev < 0 (nguon DC tra cong suat ve luoi)
+t_rev   = 99;            % (lon hon t_end = tat; Step chi nhan gia tri huu han)
+I_rev   = -I_load;       % -5 A: -2 kW
 
 %% 8. He so da chuan hoa cho DSP (goi lai dsp_par sau khi doi Kp_v, Ki_v, sw_*, ...)
 dsp_par;

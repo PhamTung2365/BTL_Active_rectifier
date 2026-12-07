@@ -11,6 +11,8 @@ if isfield(o, 'fn_v'), fn_v = o.fn_v; end
 Kp_v = 2*xi_v*(2*pi*fn_v)/Kv_s;  Ki_v = (2*pi*fn_v)^2/Kv_s;
 if isfield(o, 'U_grid'), U_grid = o.U_grid; end %#ok<NASGU>   % kich ban dien ap luoi +-10 %
 if isfield(o, 'q_adc'), q_adc = o.q_adc; end %#ok<NASGU>
+% kich ban nghich luu: o.t_rev, o.I_rev, o.t_end
+if isfield(o, 't_rev'), t_rev = o.t_rev; I_rev = o.I_rev; t_end = o.t_end; end %#ok<NASGU>
 dsp_par;                                   % he so DSP theo cac gia tri vua doi
 tic;
 out = sim(mdl, 'StopTime', 't_end', 'SrcWorkspace', 'current');
@@ -24,8 +26,9 @@ I_rated = 2*P/Vm;
 % --- Chi tieu xac lap (5 chu ky cuoi truoc moi buoc tai) ---
 W.half = [t_up - 5*T1, t_up];          % 50% tai
 W.full = [t_down - 5*T1, t_down];      % 100% tai
+if t_rev < t_end, W.rev = [t_end - 5*T1, t_end]; end   % nghich luu (I_rev)
 M = struct('name', name, 'label', label, 'tsim', tsim, 'Kp_v', Kp_v, 'Ki_v', Ki_v, 'xi_v', xi_v, 'fn_v', fn_v, 'sw_notch', sw_notch, 'sw_ff', sw_ff);
-for wn = {'half', 'full'}
+for wn = fieldnames(W)'
     w = W.(wn{1});
     k = S.t >= w(1) & S.t < w(2);
     [thd_i, Hi, I1, ph_i] = harm(S.is(k), Ts_log, f_n);
@@ -51,8 +54,15 @@ vf = movmean(S.vdc, nw);
 k = S.t >= t_up & S.t < t_down;  [M.sag, i1] = min(vf(k) - Vdc);  tk = S.t(k);
 M.t_sag = tk(i1) - t_up;
 M.rec_up = settle(S.t(k), vf(k), Vdc, 0.01*Vdc) - t_up;
-k = S.t >= t_down;  M.over = max(vf(k) - Vdc);
+k = S.t >= t_down & S.t < t_rev;  M.over = max(vf(k) - Vdc);
 M.rec_down = settle(S.t(k), vf(k), Vdc, 0.01*Vdc) - t_down;
+if t_rev < t_end
+    k = S.t >= t_rev;  [M.rev_over, i1] = max(vf(k) - Vdc);  tk = S.t(k);
+    M.t_rev_over = tk(i1) - t_rev;
+    M.rec_rev = settle(S.t(k), vf(k), Vdc, 0.01*Vdc) - t_rev;
+    M.rev_imax = max(abs(S.is(k)));
+    M.rev_Im_min = min(S.Im(k));
+end
 
 % --- Ghi ket qua ---
 p = @(varargin) fprintf(fid, varargin{:});
@@ -64,10 +74,10 @@ if strcmp(mdl, 'AR_digital')
 end
 p('Truoc t_en (cau diode): v_dc = %.1f V, PLL f = %.3f Hz\n', M.pre_vdc, M.pll_f);
 p('Khoi dong: |i_s|max = %.2f A, |i_s - i_s*|max = %.2f A (50 ms dau)\n', M.start_imax, M.start_err);
-for wn = {'half', 'full'}
+for wn = fieldnames(W)'
     q = M.(wn{1});
     p('[%s tai] Vdc = %.2f V, gon pp = %.2f V, I1 = %.2f A, P = %.0f W, PF = %.4f, lech pha = %.2f deg\n', ...
-      strrep(strrep(wn{1}, 'half', '50%'), 'full', '100%'), q.Vdc, q.Vpp, q.I1, q.P, q.PF, q.phi);
+      strrep(strrep(strrep(wn{1}, 'half', '50%'), 'full', '100%'), 'rev', 'nghich luu'), q.Vdc, q.Vpp, q.I1, q.P, q.PF, q.phi);
     p('          THD_i = %.2f %%, H3/H5/H7/H9 = %.2f/%.2f/%.2f/%.2f %% (so voi I1), |i-i*|max = %.2f A\n', ...
       q.THDi, q.Hi(3), q.Hi(5), q.Hi(7), q.Hi(9), q.track);
     p('          TDD = %.2f %%, H3/H5/H7/H9 = %.2f/%.2f/%.2f/%.2f %%, max H(11..17) = %.2f %% (so voi I dinh muc)\n', ...
@@ -76,6 +86,10 @@ for wn = {'half', 'full'}
 end
 p('Nhay tai 50->100%%: sut %.1f V sau %.0f ms, ve +/-1%% sau %.0f ms\n', -M.sag, 1e3*M.t_sag, 1e3*M.rec_up);
 p('Nhay tai 100->50%%: vot %.1f V, ve +/-1%% sau %.0f ms\n', M.over, 1e3*M.rec_down);
+if t_rev < t_end
+    p('Nghich luu (i_t: %.1f -> %.1f A tai %.2f s): vot %.1f V sau %.0f ms, ve +/-1%% sau %.0f ms, |i_s|max = %.2f A, I_m* min = %.2f A\n', ...
+      I_load/2, I_rev, t_rev, M.rev_over, 1e3*M.t_rev_over, 1e3*M.rec_rev, M.rev_imax, M.rev_Im_min);
+end
 for wn = {'half', 'full'}
     q = M.(wn{1});
     ok = q.TDD < 5 && all(q.Hd(3:2:9) < 4) && all(q.Hd(11:2:15) < 2) && all(q.Hd(17:2:21) < 1.5) ...

@@ -1,7 +1,7 @@
 function build_model(mode)
 %% DUNG MO HINH SIMULINK THEO BO CUC FILE MAU totempole
 %  build_model('cont')  -> AR_cont.slx    : bo dieu khien lien tuc (Phan 4)
-%  build_model('dsp')   -> AR_digital.slx : bo dieu khien so tren DSP (ADC 12 bit, ngat T_s goi dsp_isr.m,
+%  build_model('dsp')   -> AR_digital.slx : bo dieu khien so tren DSP (ADC 12 bit, ngat T_s goi dsp_isr.m, vong ap T_v goi dsp_vloop.m,
 %                                            thanh ghi so sanh PWM nap o chu ky sau) (Phan 5)
 %  - "H-Bridge"           : mach luc (Specialized Power Systems), van IGBT/diode mac dinh
 %                           (tuy chon Vf, ESR tu trong params_sim.m) + nguon luoi co song hai
@@ -45,8 +45,13 @@ blk(hb, 'Grid e_n', 'spsControlledVoltageSourceLib/Controlled Voltage Source', [
     'Initialize', 'off', 'Orientation', 'down');
 blk(hb, 'Ground', 'spsGroundLib/Ground', [335 250 365 275]);
 blk(hb, 'i_s meas', 'spsCurrentMeasurementLib/Current Measurement', [420 20 460 50]);
-blk(hb, 'L, rL', 'spsSeriesRLCBranchLib/Series RLC Branch', [500 20 560 50], ...
-    'BranchType', 'RL', 'Resistance', 'rL', 'Inductance', 'L');
+% Mach loc LCL: luoi -> do i_s (dong phia luoi) -> Lg -> nut x -> Li -> cau H; nhanh Cf noi tiep Rd tu nut x ve cuc (-) luoi
+blk(hb, 'Lg, rLg', 'spsSeriesRLCBranchLib/Series RLC Branch', [480 20 530 50], ...
+    'BranchType', 'RL', 'Resistance', 'rLg', 'Inductance', 'Lg');
+blk(hb, 'Li, rLi', 'spsSeriesRLCBranchLib/Series RLC Branch', [560 20 610 50], ...
+    'BranchType', 'RL', 'Resistance', 'rLi', 'Inductance', 'Li');
+blk(hb, 'Cf, Rd', 'spsSeriesRLCBranchLib/Series RLC Branch', [535 110 565 170], ...
+    'BranchType', 'RC', 'Resistance', 'Rd', 'Capacitance', 'Cf', 'Orientation', 'down');
 blk(hb, 'H-bridge S1..S4', 'spsUniversalBridgeLib/Universal Bridge', [620 80 720 200], ...
     'Arms', '2', 'Device', 'IGBT / Diodes', 'SnubberResistance', '1e5', 'SnubberCapacitance', 'inf', ...
     'Ron', 'Ron_sw', 'ForwardVoltages', 'Vf_sw');
@@ -58,7 +63,10 @@ blk(hb, 'Load i_t', 'spsControlledCurrentSourceLib/Controlled Current Source', [
     'Initialize', 'off', 'Orientation', 'down');
 blk(hb, 'i_t gain', 'simulink/Math Operations/Gain', [1020 -45 1050 -25], 'Gain', 'I_load/2');
 blk(hb, 'i_t 50%', 'simulink/Sources/Constant', [1020 10 1050 30], 'Value', 'I_load/2');
-blk(hb, 'i_t sum', 'simulink/Math Operations/Sum', [1080 -30 1100 -10], 'Inputs', '++');
+blk(hb, 'i_t sum', 'simulink/Math Operations/Sum', [1080 -30 1100 -10], 'Inputs', '+++');
+% kich ban nghich luu: tai t_rev, i_t (dang 50 %) -> I_rev < 0
+blk(hb, 'Load rev', 'simulink/Sources/Step', [900 40 930 70], 'Time', 't_rev', 'Before', '0', 'After', '1');
+blk(hb, 'i_t rev gain', 'simulink/Math Operations/Gain', [980 40 1010 70], 'Gain', 'I_rev - I_load/2');
 blk(hb, 'v_dc meas', 'spsVoltageMeasurementLib/Voltage Measurement', [1320 110 1360 170]);
 blk(hb, 'e_n meas', 'spsVoltageMeasurementLib/Voltage Measurement', [180 110 220 170]);
 blk(hb, 'Load up', 'simulink/Sources/Step', [900 -80 930 -50], 'Time', 't_up', 'Before', '0', 'After', '1');
@@ -80,12 +88,17 @@ sl(hb, 'Load down', 1, 'Load cmd', 2);
 sl(hb, 'Load cmd', 1, 'i_t gain', 1);
 sl(hb, 'i_t gain', 1, 'i_t sum', 1);
 sl(hb, 'i_t 50%', 1, 'i_t sum', 2);
+sl(hb, 'Load rev', 1, 'i_t rev gain', 1);
+sl(hb, 'i_t rev gain', 1, 'i_t sum', 3);
 sl(hb, 'i_t sum', 1, 'Load i_t', 1);
-% nhanh AC: e_n(+) -> do dong -> L, rL -> diem a ; diem b -> e_n(-)
+% nhanh AC: e_n(+) -> do dong -> Lg -> nut x -> Li -> diem a ; diem b -> e_n(-); Cf, Rd: nut x -> e_n(-)
 % (RConn cua Controlled Voltage Source la cuc "+")
 pl(hb, 'Grid e_n', 'R', 1, 'i_s meas', 'L', 1);
-pl(hb, 'i_s meas', 'R', 1, 'L, rL', 'L', 1);
-pl(hb, 'L, rL', 'R', 1, 'H-bridge S1..S4', 'L', 1);
+pl(hb, 'i_s meas', 'R', 1, 'Lg, rLg', 'L', 1);
+pl(hb, 'Lg, rLg', 'R', 1, 'Li, rLi', 'L', 1);
+pl(hb, 'Li, rLi', 'R', 1, 'H-bridge S1..S4', 'L', 1);
+pl(hb, 'Cf, Rd', 'L', 1, 'Lg, rLg', 'R', 1);
+pl(hb, 'Cf, Rd', 'R', 1, 'Grid e_n', 'L', 1);
 pl(hb, 'H-bridge S1..S4', 'L', 2, 'Grid e_n', 'L', 1);
 pl(hb, 'Ground', 'L', 1, 'Grid e_n', 'L', 1);
 pl(hb, 'e_n meas', 'L', 1, 'Grid e_n', 'R', 1);
@@ -148,6 +161,26 @@ function pi_blk(sys, name, pos, P, I, up, lo)
 % PI lien tuc co gioi han dau ra + chong bao hoa tich phan kieu clamping
 blk(sys, name, 'simulink/Continuous/PID Controller', pos, 'Controller', 'PI', 'P', P, 'I', I, ...
     'LimitOutput', 'on', 'UpperSaturationLimit', up, 'LowerSaturationLimit', lo, 'AntiWindupMode', 'clamping');
+end
+
+function trig_sub(sub, pos, ins, outs, script)
+% Subsystem kich theo suon len cua xung nhip, ben trong la MATLAB Function goi chuong trinh DSP
+if ischar(outs), outs = {outs}; end
+add_block('built-in/Subsystem', sub, 'Position', pos);
+add_block('built-in/TriggerPort', [sub '/Trigger'], 'TriggerType', 'rising', 'Position', [150 10 170 30]);
+fb = [sub '/f'];
+add_block('simulink/User-Defined Functions/MATLAB Function', fb, 'Position', [150 60 290 60+40*max(numel(ins), numel(outs))]);
+ch = sfroot().find('-isa', 'Stateflow.EMChart', 'Path', fb);
+ch.Script = script;
+d = ch.find('-isa', 'Stateflow.Data', 'Name', 'P_dsp');  d.Scope = 'Parameter';
+for j = 1:numel(ins)
+    add_block('built-in/Inport', [sub '/' ins{j}], 'Position', [30 60+40*j 60 75+40*j]);
+    add_line(sub, [ins{j} '/1'], sprintf('f/%d', j), 'autorouting', 'on');
+end
+for j = 1:numel(outs)
+    add_block('built-in/Outport', [sub '/' outs{j}], 'Position', [360 60+40*j 390 75+40*j]);
+    add_line(sub, sprintf('f/%d', j), [outs{j} '/1'], 'autorouting', 'on');
+end
 end
 
 function sl(sys, a, pa, b, pb)
@@ -240,7 +273,7 @@ blk(vc, 'Udc', 'built-in/Inport', [20 90 50 110]);
 blk(vc, 'sin(theta)', 'built-in/Inport', [20 160 50 180]);
 blk(vc, 'Enable', 'built-in/EnablePort', [200 0 220 20], 'StatesWhenEnabling', 'reset');
 blk(vc, 'Sum', 'simulink/Math Operations/Sum', [100 55 120 75], 'Inputs', '+-');
-pi_blk(vc, 'PI voltage', [160 45 260 85], 'Kp_v', 'Ki_v', 'Im_max', '0');
+pi_blk(vc, 'PI voltage', [160 45 260 85], 'Kp_v', 'Ki_v', 'Im_max', '-Im_max');
 blk(vc, 'Product', 'simulink/Math Operations/Product', [320 80 350 110]);
 blk(vc, 'Is*', 'built-in/Outport', [400 85 430 105], 'OutputWhenDisabled', 'reset', 'InitialOutput', '0');
 blk(vc, 'Im*', 'built-in/Outport', [400 30 430 50], 'OutputWhenDisabled', 'reset', 'InitialOutput', '0');
@@ -268,7 +301,18 @@ blk(cc, 'Sat m', 'simulink/Discontinuities/Saturation', [470 75 510 105], 'Upper
 blk(cc, 'm', 'built-in/Outport', [560 80 590 100], 'OutputWhenDisabled', 'reset', 'InitialOutput', '0');
 blk(cc, 'us*', 'built-in/Outport', [560 20 590 40], 'OutputWhenDisabled', 'reset', 'InitialOutput', '0');
 sl(cc, 'Is*', 1, 'Sum', 1); sl(cc, 'Is', 1, 'Sum', 2);
-sl(cc, 'Sum', 1, 'PR current', 1); sl(cc, 'PR current', 1, 'u_s* = FF - u_L*', 1);
+% khu hai bac 3, 5, 7 song song voi PR (sw_hc = 0: chi PR)
+blk(cc, 'Sum PR+HC', 'simulink/Math Operations/Sum', [290 50 305 90], 'Inputs', '++');
+blk(cc, 'Sum HC', 'simulink/Math Operations/Sum', [230 120 245 180], 'Inputs', '+++');
+blk(cc, 'sw_hc', 'simulink/Math Operations/Gain', [255 135 280 165], 'Gain', 'sw_hc');
+for j = 1:3
+    blk(cc, sprintf('HC %d', j), 'simulink/Continuous/Transfer Fcn', [160 95+40*j 220 125+40*j], ...
+        'Numerator', sprintf('[2*K_hc(%d)*wrc 0]', j), 'Denominator', sprintf('[1 2*wrc (H_hc(%d)*w0)^2]', j));
+    sl(cc, 'Sum', 1, sprintf('HC %d', j), 1); sl(cc, sprintf('HC %d', j), 1, 'Sum HC', j);
+end
+sl(cc, 'Sum HC', 1, 'sw_hc', 1); sl(cc, 'sw_hc', 1, 'Sum PR+HC', 2);
+sl(cc, 'Sum', 1, 'PR current', 1); sl(cc, 'PR current', 1, 'Sum PR+HC', 1);
+sl(cc, 'Sum PR+HC', 1, 'u_s* = FF - u_L*', 1);
 sl(cc, 'e_n', 1, 'sw_ff', 1); sl(cc, 'sw_ff', 1, 'u_s* = FF - u_L*', 2);
 sl(cc, 'u_s* = FF - u_L*', 1, 'Divide', 1); sl(cc, 'Udc', 1, 'Udc >= 50', 1); sl(cc, 'Udc >= 50', 1, 'Divide', 2);
 sl(cc, 'Divide', 1, 'Sat m', 1); sl(cc, 'Sat m', 1, 'm', 1); sl(cc, 'u_s* = FF - u_L*', 1, 'us*', 1);
@@ -350,18 +394,31 @@ for r = 1:3
 end
 blk(c, 'Mux ADC', 'simulink/Signal Routing/Mux', [470 50 475 260], 'Inputs', '3');
 for r = 1:3, sl(c, ['ADC range ' sig{r, 1}], 1, 'Mux ADC', r); end
-% Chuong trinh ngat (MATLAB Function goi dsp_isr.m; P_dsp la tham so lay tu workspace)
-isr = [c '/DSP ISR (dsp_isr.m)'];
-blk(c, 'DSP ISR (dsp_isr.m)', 'simulink/User-Defined Functions/MATLAB Function', [520 120 660 200]);
-ch = sfroot().find('-isa', 'Stateflow.EMChart', 'Path', isr);
-ch.Script = sprintf(['function [cmp, dbg] = isr(adc, P_dsp)\n' ...
-    '%% Ngat ADC moi T_s: toan bo thuat toan dieu khien nam trong dsp_isr.m\n' ...
-    '[cmp, dbg] = dsp_isr(adc, P_dsp);\n']);
-d = ch.find('-isa', 'Stateflow.Data', 'Name', 'P_dsp');  d.Scope = 'Parameter';
-sl(c, 'Mux ADC', 1, 'DSP ISR (dsp_isr.m)', 1);
+% Hai xung nhip (theo y kien GV): moi bo dieu chinh la mot subsystem duoc kich theo xung cua no
+%  - SOC/ADCINT tai CTR = 0, chu ky T_s = 50 us  -> "Vong dong + PLL (T_s)"  (dsp_isr.m)
+%  - CPU timer, chu ky T_v = 1 ms (= 20 T_s)     -> "Vong ap PI (T_v)"       (dsp_vloop.m)
+blk(c, 'SOC: CTR = 0 (T_s = 50 us)', 'simulink/Sources/Pulse Generator', [470 300 510 330], ...
+    'PulseType', 'Time based', 'Period', 'Ts', 'PulseWidth', '50', 'PhaseDelay', '0', 'Amplitude', '1');
+blk(c, 'CPU timer (T_v = 1 ms)', 'simulink/Sources/Pulse Generator', [470 380 510 410], ...
+    'PulseType', 'Time based', 'Period', 'Tv', 'PulseWidth', '50', 'PhaseDelay', '0', 'Amplitude', '1');
+blk(c, 'Time', 'simulink/Sources/Digital Clock', [470 440 510 470], 'SampleTime', 'Ts');
+vs = [c '/Vong ap PI (T_v = 1 ms)'];
+trig_sub(vs, [560 360 680 440], {'adc', 't'}, 'vl', ...
+    sprintf(['function vl = vloop(adc, t, P_dsp)\n' ...
+             '%% Vong ap: goi moi T_v = 1 ms (CPU timer)\n' ...
+             'vl = dsp_vloop(adc, t, P_dsp);\n']));
+is = [c '/Vong dong + PLL (T_s = 50 us)'];
+trig_sub(is, [560 120 680 200], {'adc', 'vl'}, {'cmp', 'dbg'}, ...
+    sprintf(['function [cmp, dbg] = isr(adc, vl, P_dsp)\n' ...
+             '%% Ngat ADC moi T_s = 50 us: vong dong (PR + khu hai), SOGI-PLL\n' ...
+             '[cmp, dbg] = dsp_isr(adc, vl, P_dsp);\n']));
+sl(c, 'Mux ADC', 1, 'Vong ap PI (T_v = 1 ms)', 1); sl(c, 'Time', 1, 'Vong ap PI (T_v = 1 ms)', 2);
+add_line(c, 'CPU timer (T_v = 1 ms)/1', 'Vong ap PI (T_v = 1 ms)/Trigger', 'autorouting', 'on');
+sl(c, 'Mux ADC', 1, 'Vong dong + PLL (T_s = 50 us)', 1); sl(c, 'Vong ap PI (T_v = 1 ms)', 1, 'Vong dong + PLL (T_s = 50 us)', 2);
+add_line(c, 'SOC: CTR = 0 (T_s = 50 us)/1', 'Vong dong + PLL (T_s = 50 us)/Trigger', 'autorouting', 'on');
 % Thanh ghi so sanh nap o day song mang ke tiep (shadow register) -> tre tinh toan z^-1
 blk(c, 'Shadow reg z^-1', 'simulink/Discrete/Unit Delay', [700 120 740 160], 'SampleTime', 'Ts');
-sl(c, 'DSP ISR (dsp_isr.m)', 1, 'Shadow reg z^-1', 1);
+sl(c, 'Vong dong + PLL (T_s = 50 us)', 1, 'Shadow reg z^-1', 1);
 % PWM 16 bit: bo dem len-xuong 0..TBPRD; nhanh a dan khi CTR < CMPA, nhanh b dan khi CTR < CMPB
 pw = [c '/ePWM 16 bit'];
 add_block('built-in/Subsystem', pw, 'Position', [790 110 900 170]);
@@ -392,7 +449,7 @@ sl(c, 'ePWM 16 bit', 1, 'Goto G', 1); sl(c, 'ePWM 16 bit', 2, 'Goto EN', 1);
 % Tin hieu quan sat (don vi vat ly)
 tags = {'i_ref', 'Im', 'theta', 'f_pll', 'm', 'v_ref', 'us_ref', 'v_dcf'};
 blk(c, 'Demux dbg', 'simulink/Signal Routing/Demux', [700 240 705 460], 'Outputs', num2str(numel(tags)));
-sl(c, 'DSP ISR (dsp_isr.m)', 2, 'Demux dbg', 1);
+sl(c, 'Vong dong + PLL (T_s = 50 us)', 2, 'Demux dbg', 1);
 for k = 1:numel(tags)
     blk(c, ['Goto ' tags{k}], 'simulink/Signal Routing/Goto', [760 230+28*k 820 245+28*k], ...
         'GotoTag', tags{k}, 'TagVisibility', 'global');

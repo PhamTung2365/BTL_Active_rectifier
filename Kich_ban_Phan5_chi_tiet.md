@@ -1,132 +1,129 @@
-# Kịch bản nói Phần 5 – Thiết kế điều khiển số (bản chi tiết, buổi trình bày chính thức)
+# Kịch bản nói Phần 5 – Thiết kế điều khiển số (bản chi tiết, v7)
 
-*Slide v6, Phần 5 gồm slide 24–37. Thời lượng khoảng 12–13 phút. Phần in nghiêng trong ngoặc là gợi ý thao tác, không đọc ra. Dấu ⭐ đánh dấu slide quan trọng, nếu bị giục thời gian thì giữ các slide này.*
+*Slide v7, Phần 5 gồm slide 24–38. Lời nói giống phần 5 của `Kich_ban_toan_bo_chi_tiet.md` (bản đầy đủ; notes trong pptx là bản 15 phút). ⭐ = slide quan trọng; *(có thể bỏ)* = bỏ khi thiếu thời gian.*
 
-**Số liệu cần nhớ (bản v6, tải nguồn dòng i_t):**
+**Số liệu cần nhớ (v9: lọc LCL, PR + khử hài 3, 5, 7, Ts = 50 µs, Tv = 1 ms):**
 
 | Chỉ tiêu | Liên tục | Số (Tustin) |
 |---|---|---|
-| TDD, lưới 220 V, 100% tải | 3,36% | 3,49% |
-| TDD, lưới có hài | 5,08% | 5,17% |
-| Sụt áp 50 → 100% | 17,1 V | 17,1 V |
-| Vọt áp 100 → 50% | 17,6 V | 17,6 V |
-| Về ±1% | 120 ms | 120 ms |
-| Vòng dòng | fc 1 kHz, PM 60°, GM 10,4 dB | trùng |
-| Vòng áp | fc 7,0 Hz, PM 65,1°, GM 48,2 dB | trùng |
+| Vòng dòng (LCL + khử hài) | fc 548 Hz, PM 48,0°, GM 11,9 dB | fc 547 Hz, PM 48,1°, GM 12,3 dB; max\|p\| = 0,996 |
+| Vòng áp | fc 6,85 Hz, PM 64,9°, GM 43,5 dB | PM 63,7°, GM 35,2 dB (Tv = 1 ms) |
 | PLL | PM 65,7° | PM 65,1° |
+| TDD lưới 220 V, 100% tải | 3,38% | 3,33% |
+| TDD lưới méo, 100% tải | 3,37% | 3,58% (không lượng tử: 3,49%) |
+| Sụt / vọt khi nhảy tải | 17,1 / 17,6 V, 120 ms | 17,2 / 17,6 V, 119 ms |
+| Nghịch lưu: vọt, về ±1% | 58,2 V, 217 ms | 58,4 V, 214 ms |
+| Khởi động \|i_s\|max | – | 37,3 A → 11,4 A (nạp trước PR) |
+| Hệ số số | | G_PI(z) = (0,228422 − 0,223899z⁻¹)/(1 − z⁻¹); PR b0 = 0,111497, a1 = −1,999439, a2 = 0,999686 |
 
 ---
 
-### Slide 24 – Chọn vi điều khiển
-> Phần 4 đã cho thấy bộ điều khiển liên tục đạt yêu cầu. Phần 5 trả lời câu hỏi tiếp theo: khi đưa thuật toán xuống vi điều khiển thật thì hệ có còn đạt không.
->
-> Nhóm chọn TMS320F28379D vì ba lý do.
-> - Chip có bộ tính số thực FPU, nên lập trình trực tiếp bằng số thực float32.
-> - ADC được kích bởi ePWM, nên lấy mẫu đồng bộ với sóng mang.
-> - Mỗi chu kỳ ngắt 50 micro giây có khoảng 10 000 chu kỳ lệnh, đủ chạy SOGI-PLL, PI áp và PR dòng, tất cả ở dạng sai phân Tustin.
+### Slide 24 – Lựa chọn vi điều khiển: TMS320F28379D (TI C2000)
+👉 Bảng, rồi phần Cơ sở lựa chọn.
+🗣 "Phần 5 đưa thuật toán xuống vi điều khiển. Nhóm chọn TMS320F28379D của TI: 200 MHz, có FPU để tính số thực trực tiếp, ADC 12 bit đồng bộ với ePWM để lấy mẫu đúng đáy sóng mang. Một chu kỳ ngắt 50 µs tương đương 10 000 chu kỳ lệnh, đủ cho SOGI-PLL, PR dòng và ba khâu khử hài; vòng áp chạy riêng mỗi 1 ms nên gần như không tốn thời gian ngắt."
 
-### Slide 25 – Cấu trúc điều khiển số
-> Nhóm **giữ nguyên cấu trúc và tham số đã tổng hợp ở Phần 3**, chỉ thay các khối liên tục bằng một chương trình ngắt.
->
-> *(chỉ hình)* Tín hiệu đo đi qua mạch đo về 0–3 V, qua ADC thành mã 0–4095, rồi được chuẩn hóa sang đơn vị tương đối. Đầu ra của thuật toán là hệ số điều chế m, được đổi thành giá trị so sánh của ePWM.
->
-> Vì cấu trúc không đổi, mọi khác biệt so với Phần 4 chỉ có thể do số hóa gây ra.
+### Slide 25 – Cấu trúc điều khiển số ⭐
+👉 Phần mạch lực phía trên.
+🗣 "Theo góp ý của thầy, sơ đồ cấu trúc điều khiển ở slide 7 được ghép với cầu H và bộ lọc LCL; phần chạy trong DSP đóng khung xanh."
+👉 Ba khối ADC.
+🗣 "Ba đại lượng đo là dòng lưới i_s, đo phía lưới qua L_g, trước nhánh tụ lọc, đúng như mô hình mô phỏng; áp lưới e_n và áp một chiều u_dc. Mỗi kênh qua ADC 12 bit, cho mã từ 0 đến 4095 – cách quy đổi ở slide 27; ePWM phát lệnh bắt đầu chuyển đổi tại đáy bộ đếm, CTR = 0."
+👉 Khối ePWM.
+🗣 "ePWM1 và ePWM2 chạy 20 kHz, đếm lên–xuống với TBPRD = 2500; giá trị so sánh ghi vào thanh ghi đệm, có hiệu lực ở chu kỳ sau."
+👉 Dòng chữ dưới khung và khung xanh lá.
+🗣 "Có hai chu kỳ trích mẫu. Ngắt ADC mỗi T_s = 50 µs chạy SOGI-PLL, PR dòng với khử hài, khối chia và ghi CMPA. Vòng áp, khung xanh lá, chạy mỗi T_v = 1 ms, tức 20 chu kỳ T_s, theo CPU timer; I_m* được giữ nguyên giữa hai lần cập nhật. Vòng áp có tần số cắt 6,85 Hz nên tần số lấy mẫu 1 kHz vẫn lớn gấp khoảng 146 lần."
 
-### Slide 26 – Giản đồ thời gian ⭐
-> Khác biệt cơ bản của điều khiển số là **trễ**.
-> - ADC lấy mẫu tại đáy bộ đếm. Tại thời điểm này dòng điện bằng đúng giá trị trung bình trong chu kỳ đóng cắt, nên không dính gợn.
-> - Giá trị so sánh tính xong chỉ có hiệu lực từ chu kỳ sau.
->
-> Một chu kỳ tính toán cộng nửa chu kỳ PWM cho tổng trễ **Td = 1,5Ts = 75 micro giây**. Trễ này đã được đưa vào ngay khi tổng hợp bộ PR ở Phần 3 (PM = 60°), nên khi số hóa không phải chỉnh lại tham số.
+### Slide 26 – Giản đồ thời gian: lấy mẫu – tính toán – cập nhật PWM ⭐
+👉 Mũi tên đỏ từ ô "tính m_k" tới CMPA; khoảng T_d ở dưới.
+🗣 "Mỗi chu kỳ T_s: tại đáy bộ đếm, ADC lấy mẫu dòng i_s(k), nên đọc đúng dòng trung bình, không dính gợn đóng cắt. Ngắt tính m_k, ghi vào thanh ghi đệm, và chỉ có hiệu lực ở chu kỳ sau – như mũi tên đỏ. Vì vậy trễ tổng là 1 chu kỳ tính toán cộng nửa chu kỳ PWM, T_d = 1,5T_s = 75 µs, đúng trễ đã dùng khi thiết kế PR ở Phần 3. Vòng áp không nằm trong mỗi ngắt: cứ 20 chu kỳ T_s, tức T_v = 1 ms, mới cập nhật I_m* một lần."
 
-### Slide 27 – Mạch đo và chuẩn hóa
-> Giá trị cơ sở được chọn lớn hơn giá trị lớn nhất khi làm việc: Ib = 20 A, Ub = 450 V, Udc,b = 500 V.
->
-> *(chỉ ví dụ)* Dòng định mức 12,86 A cho điện áp vào ADC là 2,464 V. ADC cho mã 3365, chuẩn hóa được 0,643 pu. Một bước lượng tử của dòng là 9,8 mA, khoảng 0,08% dòng định mức. Slide 37 sẽ kiểm chứng rằng ảnh hưởng này không đáng kể.
+### Slide 27 – Mạch đo, ADC và chuẩn hóa tín hiệu đo *(có thể bỏ)*
+👉 Chuỗi khối trên cùng với số màu xanh.
+🗣 "Ví dụ với dòng đỉnh định mức 12,86 A: qua mạch đo thành 2,464 V, ADC cho mã 3365, chuẩn hóa thành 0,643 pu. Giá trị cơ sở lấy lớn hơn giá trị lớn nhất khi làm việc: 20 A, 450 V và 500 V. Một bước lượng tử dòng là 9,8 mA, chỉ 0,08% dòng định mức."
 
-### Slide 28 – Gián đoạn hóa bằng Tustin ⭐
-> Nhóm dùng phương pháp Tustin, tức xấp xỉ tích phân bằng hình thang: s = (2/Ts)·(z−1)/(z+1). Phương pháp này có hai tính chất quan trọng.
-> - Nửa trái mặt phẳng s ánh xạ vào trong đường tròn đơn vị, nên **bộ điều khiển liên tục ổn định thì bản số cũng ổn định**.
-> - Trục jω ánh xạ lên đường tròn đơn vị, nên **khâu cộng hưởng giữ nguyên độ tắt dần**.
->
-> Điều kiện dùng là fs/f lớn hơn 10. *(chỉ bảng)* Khâu khó nhất là vòng dòng với fs/f = 20, vẫn thỏa mãn. Các khâu còn lại có fs/f từ 400 đến hơn 4000.
->
-> Vì vậy mọi khâu (PI áp, PR, SOGI, PI của PLL, tích phân góc) đều dùng Tustin với cùng Ts = 50 micro giây.
+### Slide 28 – Gián đoạn hóa bằng phương pháp Tustin (Digital PE tr. 6–7)
+👉 Công thức hình thang.
+🗣 "Nhóm dùng Tustin, tức xấp xỉ tích phân hình thang. Tustin ánh xạ nửa trái mặt phẳng s vào trong đường tròn đơn vị, nên bộ liên tục ổn định thì bản số cũng ổn định, và khâu cộng hưởng giữ nguyên độ tắt dần."
+👉 Bảng fs/f.
+🗣 "Điều kiện dùng là f_s/f > 10. Vòng dòng cắt ở 500 Hz cho tỉ số 40; khâu khử hài bậc 7 ở 350 Hz cho 57; vòng áp lấy mẫu 1 kHz, cắt ở 6,85 Hz, cho 146. Mọi tỉ số đều lớn hơn 10."
+👉 Dòng cuối.
+🗣 "Vì vậy PR, khử hài, SOGI và PLL dùng Tustin với T_s = 50 µs, còn PI áp dùng Tustin với T_v = 1 ms."
 
-### Slide 29 – PI áp số
-> Thay s bằng Tustin, PI được viết dưới dạng gia số: giá trị mới bằng giá trị cũ, cộng Kp nhân độ thay đổi sai lệch, cộng Ki·Ts/2 nhân tổng hai sai lệch liên tiếp. Hàm truyền số là (0,226274 − 0,226048·z⁻¹)/(1 − z⁻¹).
->
-> Chống bão hòa: đầu ra được giới hạn trong 0–20 A, và **giá trị đã giới hạn** được lưu lại cho bước sau, nên tích phân không tiếp tục tăng khi bão hòa.
->
-> Sau khi chuẩn hóa, heso_P = 5,654 và heso_I = 5,65·10⁻³.
+### Slide 29 – Bộ điều chỉnh PI điện áp số (Tustin) và chuẩn hóa
+👉 Phương trình sai phân bên trái.
+🗣 "PI áp ở dạng gia số sau khi thay Tustin, nhưng chu kỳ lấy mẫu là T_v = 1 ms chứ không phải T_s. Hàm truyền số G_PI(z) = (0,228422 − 0,223899 z⁻¹)/(1 − z⁻¹)."
+👉 Phần Chọn T_v.
+🗣 "Vòng áp cắt ở 6,85 Hz nên lấy mẫu 1 kHz vẫn gấp 146 lần; Bode số cho PM 63,7°, so với 64,9° ở bản liên tục."
+👉 Chống bão hòa.
+🗣 "I_m* giới hạn trong ±20 A, giá trị âm ứng với nghịch lưu, rồi lưu giá trị đã giới hạn để tích phân không tăng mãi."
+👉 Bên phải.
+🗣 "Chuẩn hóa theo 500 V và 20 A: heso_P = 5,654, heso_I = K_i·T_v·U_dc,b/I_b = 0,1131. Giữa hai lần cập nhật, I_m* được giữ nguyên trong 20 lần ngắt dòng."
 
-### Slide 30 – PR số ⭐
-> Thay s bằng Tustin vào khâu cộng hưởng, ta được một bộ lọc bậc hai (biquad) với b0 = 0,2732, a1 = −1,99944, a2 = 0,99969.
-> - Phương trình sai phân: y_r(k) = b0·[e(k) − e(k−2)] − a1·y_r(k−1) − a2·y_r(k−2).
-> - Đầu ra của PR là u_s* = Kpr·e + y_r, với e = i_s − i_s*.
->
-> Về méo tần số: Tustin làm đỉnh cộng hưởng dời từ 50 Hz về 49,999 Hz, chỉ lệch 0,001 Hz. Con số này rất nhỏ so với dải ±0,5 Hz mà ωPRc = π cho phép. Biên độ tại 50 Hz vẫn là 1771, bằng bản liên tục. Vì vậy **không cần hiệu chỉnh prewarp**.
->
-> Trong DSP, khâu này được cài đặt bằng biquad dạng DF-II chuyển vị, tính bằng float32.
+### Slide 30 – Bộ điều chỉnh PR số (Tustin)
+👉 Biquad bên trái.
+🗣 "PR sau Tustin thành một khâu biquad, b0 = 0,1115, a1 = −1,9994, a2 = 0,9997, với K_r = 2K_ir·ω_PRc = 4461."
+👉 Méo tần số bên phải.
+🗣 "Đỉnh cộng hưởng chỉ dời từ 50 Hz về 49,999 Hz, rất nhỏ so với dải ±0,5 Hz, và khuếch đại tại 50 Hz là 714, bằng bản liên tục, nên không cần hiệu chỉnh trước."
+👉 Phần khử hài phía dưới.
+🗣 "Ba khâu khử hài bậc 3, 5, 7 có cùng dạng biquad, hệ số K_ir/k, cộng song song vào đầu ra PR. Tần số càng cao thì méo Tustin càng lớn, nhưng bậc 7 cũng chỉ dời từ 350 về 349,65 Hz, vẫn nằm trong dải ±0,5 Hz, nên cũng không cần hiệu chỉnh."
 
-### Slide 31 – SOGI-PLL số
-> SOGI được cài đặt bằng hai biquad Tustin, cho hai tín hiệu D và Q. Tại 50 Hz, D = 1∠−0,002° và Q = 1∠−90,002°, nên hai tín hiệu trực giao gần như tuyệt đối. Điều này quan trọng vì **pha của SOGI chính là pha của dòng đặt**, quyết định hệ số công suất.
->
-> Bộ PI của PLL và phép tích phân ra góc θ cũng dùng Tustin. Góc được tính trong đơn vị tương đối, từ 0 đến 1, để dùng trực tiếp với hàm sin, cos của bộ tính lượng giác TMU. Biến đổi Park và dòng đặt dùng **cùng một góc θ(k−1)**.
+### Slide 31 – SOGI-PLL số (Tustin) *(có thể bỏ)*
+👉 D(z), Q(z) bên trái; các phương trình PLL bên phải.
+🗣 "SOGI thành hai biquad D và Q. Tại 50 Hz, D lệch −0,002° và Q lệch −90,002°, nên hai tín hiệu trực giao đúng. Pha của SOGI chính là pha của dòng đặt. PLL tính theo đơn vị tương đối: sai lệch pha qua PI ra tần số f, tích phân Tustin ra góc θ; sin, cos lấy bằng bộ TMU."
 
-### Slide 32 – Hệ số sau chuẩn hóa và khâu PWM
-> Bảng này tổng hợp các hệ số sẵn sàng nạp vào chương trình. Với PR, ba hệ số b là của **cả bộ PR, gồm Kpr và khâu cộng hưởng gộp chung thành một biquad**, đã nhân với Ib/Ub.
->
-> Khâu PWM:
-> - ePWM 100 MHz đếm lên–xuống ở 20 kHz nên TBPRD = 2500, và CMPA = (1 + m)/2·TBPRD.
-> - Ví dụ m = 0,778 cho CMPA = 2222, CMPB = 278.
-> - Độ phân giải 1/2500, tương đương khoảng 0,32 V phía xoay chiều.
+### Slide 32 – Hệ số bộ điều chỉnh sau chuẩn hóa và khâu PWM (Digital PE tr. 43–46) *(có thể bỏ)*
+*(Có thể bỏ nếu thiếu thời gian)*
+🗣 "Bảng hệ số đã chuẩn hóa, sẵn sàng nạp vào chương trình. PI áp: 5,654 và 0,1131 với T_v = 1 ms. PR: tử số đã nhân I_b/U_b, mẫu số giữ nguyên. Ba khâu khử hài chỉ khác b0. ePWM đếm lên–xuống, TBPRD = 2500; ví dụ m = 0,778 thì CMPA = 2222, CMPB = 278. Độ phân giải 1/2500, tức khoảng 0,32 V phía xoay chiều."
 
-### Slide 33 – Kiểm tra ổn định bản số ⭐
-> Trước khi mô phỏng, nhóm kiểm tra bằng giải tích. Hàm truyền hở gồm PR đã số hóa bằng Tustin, đối tượng 1/(Ls + r_L), và trễ 1,5Ts. *(chỉ hình Bode: đường liên tục và đường Tustin gần như trùng nhau)*
->
-> *(chỉ bảng)*
-> - Vòng dòng số cho fc = 1 kHz, PM = 60°, GM = 10,4 dB, **trùng với thiết kế liên tục**.
-> - Vòng áp: tải là nguồn dòng i_t như Hình 5.15 của bài giảng, nên đối tượng là khâu tích phân ở mọi mức tải. Vòng áp cho fc = 7,0 Hz, PM = 65,1°, GM = 48,2 dB. Dòng đối chiếu với tải R cho PM 79°, cao hơn, nên tải nguồn dòng là trường hợp khắt khe hơn.
-> - PLL có PM 65,1°, so với 65,7° của bản liên tục.
->
-> Kết luận: giả thiết trễ 1,5Ts ở Phần 3 là đúng.
+### Slide 33 – Kiểm tra ổn định của bản số ⭐
+👉 Bode bên trái.
+🗣 "Đây là Bode vòng dòng của bản số: bộ PR và khử hài đã rời rạc Tustin, nhân trễ tính toán z⁻¹ và đối tượng LCL đầy đủ rời rạc bằng ZOH."
+👉 Bảng.
+🗣 "Vòng dòng liên tục với LCL và khử hài: 548 Hz, PM 48,0°, GM 11,9 dB. Bản số: 547 Hz, PM 48,1°, GM 12,3 dB — gần như trùng. Cực vòng kín lớn nhất có môđun 0,996, nhỏ hơn 1, nên hệ ổn định. Vòng áp với PI Tustin T_v = 1 ms: 6,85 Hz, PM 63,7°, GM 35,2 dB; so với liên tục 64,9°, chỉ giảm khoảng 1° do lấy mẫu chậm hơn. PLL: 31,2 Hz, PM 65,1°."
+👉 Dòng chữ dưới bảng.
+🗣 "Bản số khớp bản liên tục, nên giả thiết trễ 1,5T_s khi thiết kế ở Phần 3 là đúng."
 
-### Slide 34 – Mô hình mô phỏng số
-> Mô hình được xây dựng giống phần cứng:
-> - ADC lấy mẫu tại đáy bộ đếm, lượng tử 12 bit.
-> - Toàn bộ thuật toán nằm trong hàm ngắt `dsp_isr.m`, tính bằng float32, biến pu, mọi khâu dạng Tustin.
-> - Thanh ghi so sánh nạp chậm một chu kỳ, ePWM đếm từ 0 đến 2500.
->
-> Mạch lực (tải nguồn dòng nhảy 2,5 ↔ 5 A) và kịch bản thử giữ nguyên như Phần 4, nên so sánh trực tiếp được.
+### Slide 34 – Mô hình mô phỏng bộ điều khiển số (AR_digital.slx) *(có thể bỏ)*
+👉 Chuỗi ADC bên trái.
+🗣 "Mỗi kênh đo qua khối lấy mẫu, hệ số, offset 2048, lượng tử 12 bit và giới hạn 0–4095, giống ADC thật."
+👉 Hai khối ở giữa.
+🗣 "Bộ điều khiển chia hai khối kích sườn: khối trên là ngắt dòng, kích mỗi 50 µs bởi SOC tại CTR = 0, chạy SOGI-PLL, PR và khử hài; khối dưới là vòng áp, kích mỗi 1 ms bởi CPU timer. Cả hai viết bằng float32 theo đơn vị tương đối."
+👉 Khối 1/z và ePWM.
+🗣 "Thanh ghi so sánh nạp chậm một chu kỳ, rồi vào ePWM 16 bit. Mạch lực LCL và các kịch bản giữ như Phần 4. Riêng bản số có thêm nạp trước trạng thái PR khi khởi động, trình bày ở cuối phần này."
 
-### Slide 35 – Chất lượng dòng lưới ⭐
-> Đây là kết quả chính. *(chỉ phổ: cột xanh lá là bản số, cột xanh dương là bản liên tục)*
-> - Với lưới 220 V, TDD của bản số là **3,49%**, so với **3,36%** của bản liên tục.
-> - Với lưới có hài, hai con số là **5,17%** và **5,08%**.
-> - Hệ số công suất vẫn khoảng 0,999, lệch pha khoảng 1,5–1,8°.
->
-> Hài bậc 3 là do gợn 100 Hz của u_dc đi qua PI áp. Hài bậc 5 và 7 là do điện áp lưới có hài. Nguồn gốc giống hệt Phần 4, **không phải do số hóa**.
+### Slide 35 – Kết quả: số và liên tục – chất lượng dòng lưới (100% tải) ⭐
+👉 Phổ bên trái – lưới 220 V.
+🗣 "Cột cam là bộ điều khiển liên tục, cột xanh là bộ điều khiển số. Hài chủ yếu là bậc 3, hai cột gần bằng nhau; TDD 3,38% và 3,33%."
+👉 Phổ bên phải – lưới méo.
+🗣 "Có thêm bậc 5 và 7 nhưng đã được khâu khử hài nén dưới 1%; TDD 3,37% và 3,58%. Mọi cột đều dưới đường giới hạn IEEE 1547."
+👉 Bảng.
+🗣 "Lưới 220 V: H3 3,19% và 3,14%, lệch pha 1,78° và 1,75°, PF đều 0,9989. Lưới méo: H3/H5/H7 = 3,19/0,47/0,66% so với 3,00/0,55/0,86%, PF 0,9970 và 0,9965."
+👉 Hai dòng chữ.
+🗣 "Bản số gần như bằng bản liên tục; khác biệt là vài hài bậc cao, 11 đến 21, dưới 0,9%, do lấy mẫu và trễ. H3 vẫn do gợn 100 Hz qua PI áp."
 
-### Slide 36 – Đáp ứng động
-> *(chỉ hình: đường liên tục và đường số chồng khít)*
-> - Khi nhảy tải, kết quả **trùng khít** với bản liên tục: sụt áp **17,1 V**, vọt áp **17,6 V**, cả hai đều dưới 5% và về ±1% sau khoảng **120 ms**.
-> - Khi khởi động, sai lệch dòng lớn nhất 11,4 A trong chu kỳ lưới đầu tiên ở cả hai bản. Lý do là khâu cộng hưởng của PR cần thời gian tạo thành phần e_n trong u_s*.
->
-> Kết quả trùng nhau vì vòng áp (7 Hz) và vòng dòng (1 kHz) đều chậm hơn rất nhiều so với tần số lấy mẫu 20 kHz, và trễ 1,5Ts đã nằm sẵn trong thiết kế.
+### Slide 36 – Kết quả: số và liên tục – đáp ứng động (lưới 220 V)
+👉 Bảng.
+🗣 "Nhảy tải 50→100%: sụt 17,1 V ở bản liên tục và 17,2 V ở bản số, về ±1% sau 120 và 119 ms. Vọt áp khi giảm tải đều 17,6 V. Khi đảo chiều 3 kW sang nghịch lưu: vọt 58,2 V và 58,4 V, về ±1% sau 217 và 214 ms."
+👉 Đồ thị.
+🗣 "Đường số màu xanh đè lên đường liên tục màu cam ở cả hai lần nhảy tải."
+👉 Dòng chữ.
+🗣 "Đáp ứng động trùng vì vòng áp 6,85 Hz và vòng dòng 500 Hz đều rất nhỏ so với 20 kHz; PI áp chỉ lấy mẫu mỗi 1 ms nhưng vẫn cho kết quả như liên tục."
 
-### Slide 37 – Ảnh hưởng của lượng tử ADC
-> Cuối cùng, nhóm tắt lượng tử ADC để kiểm tra: TDD chỉ đổi từ 5,17% sang 5,18%, lệch dưới 0,01%, nên ADC 12 bit là đủ. Chênh lệch khoảng 0,1% TDD giữa bản số và bản liên tục đến từ việc lấy mẫu và trễ 1,5Ts.
->
-> **Kết luận Phần 5:** số hóa bằng Tustin ở tần số 20 kHz, với trễ đã tính sẵn từ khâu thiết kế, cho kết quả gần như trùng với Phần 4. Phần sóng hài còn lại là do cấu trúc điều khiển, không phải do số hóa. *(chuyển sang Phần 6)*
+### Slide 37 – Ảnh hưởng của lượng tử ADC (lưới có hài, 100% tải)
+👉 Bảng, từng dòng.
+🗣 "So sánh ở lưới méo, 100% tải, có khử hài. Liên tục: TDD 3,37%, H3/H5/H7 = 3,19/0,47/0,66%, sai lệch dòng lớn nhất 0,87 A. Số với ADC 12 bit: 3,58%, 3,00/0,55/0,86%, 1,37 A. Số không lượng tử: 3,49%, 3,04/0,54/0,81%, 1,24 A."
+👉 Dòng chữ.
+🗣 "Lượng tử ADC chỉ thêm 0,09% TDD. Chênh lệch với bản liên tục khoảng 0,1 đến 0,2% là do lấy mẫu, trễ và méo tần số. Kết luận của Phần 4 giữ nguyên: hài còn lại chủ yếu là bậc 3 do gợn 100 Hz."
+
+### Slide 38 – Khởi động không giật: nạp trước trạng thái bộ PR (chỉ ở bản số) ⭐
+👉 Đồ thị trên.
+🗣 "Khi cho phép PWM ở 0,1 s, bộ PR bắt đầu từ trạng thái 0 nên điện áp đặt u_s* gần bằng 0, trong khi áp lưới đang khoảng 311 V. Hiệu điện áp đặt lên bộ lọc làm dòng vọt tới 37,3 A."
+👉 Phần Giải pháp.
+🗣 "Bộ PR là một bộ dao động; ở mẫu đầu tiên nhóm nạp hai biến trạng thái của biquad sao cho dao động tự do của nó bằng −e_n, lấy từ đầu ra v′ của SOGI ở mẫu k và k−1. Nhờ vậy u_s* bằng e_n ngay từ mẫu đầu."
+👉 Đồ thị dưới.
+🗣 "Dòng lớn nhất còn 11,4 A, dưới giới hạn 20 A, và bám dòng đặt sau khoảng một chu kỳ. Kỹ thuật này chỉ dùng ở bản số, vì trên DSP ta truy cập trực tiếp được trạng thái của bộ điều khiển."
 
 ---
 
-## Câu hỏi dễ gặp
-- **"Sao dùng tải nguồn dòng chứ không phải điện trở?"** Để giống sơ đồ Hình 5.15 của bài giảng. Với nguồn dòng, công suất tải chỉ là nhiễu, đối tượng vòng áp là khâu tích phân E/(2·C·Vdc·s) ở mọi mức tải. PM = 65,1° đúng với thiết kế gán cực ξ = 0,707. Tải R thêm một cực ở 1,8 Hz, làm PM tăng lên 79°, nên nguồn dòng là trường hợp khó hơn.
-- **"Đổi sang nguồn dòng thì kết quả khác gì?"** Xác lập gần như không đổi (TDD 3,36%). Sụt áp tăng nhẹ từ 15,9 V lên 17,1 V, vì tải R tự giảm dòng khi điện áp sụt, còn nguồn dòng thì không.
-- **"Sao PR không dùng prewarp?"** Vì Tustin chỉ làm đỉnh cộng hưởng lệch 0,001 Hz, trong khi dải cho phép là ±0,5 Hz. Biên độ tại 50 Hz vẫn là 1771 (slide 30).
-- **"Slide 28 ghi PLL 20 Hz, sao slide 33 lại ra 31,2 Hz?"** 20 Hz là tần số dao động riêng f_n dùng khi thiết kế. 31,2 Hz là tần số cắt của vòng hở.
-- **"Bảng chọn f_n ở slide 11 sao PM đều là 65°?"** Với đối tượng tích phân và ξ cố định bằng 0,707, PM chỉ phụ thuộc ξ, không phụ thuộc f_n. f_n chỉ đánh đổi giữa tốc độ và hài bậc 3.
-- **"Slide 30 tách Kpr với khâu cộng hưởng, sao bảng ở slide 32 chỉ có một bộ ba hệ số b?"** Hai cách tương đương. Bảng ở slide 32 gộp Kpr vào chung một biquad, và code thực tế dùng cách gộp này.
-- **Giả mã ở slide 42 (Phụ lục E):** đã sửa thành `us = -(kp*e + BIQUAD(...))` với e = i_s* − i_s. Cách viết này tương đương với `u_s* = PR(i_s − i_s*)` ở slide 30.
+### Nếu thầy hỏi vào phụ lục E (slide 43)
+*(Chỉ nói nếu thầy hỏi)*
+🗣 "Có hai ngắt. Ngắt ADC chạy mỗi 50 µs: đọc ADC và chuẩn hóa, chạy SOGI-PLL, nạp trước PR ở mẫu đầu tiên, tính PR và ba khâu khử hài, chia u_dc rồi ghi giá trị so sánh cho ePWM. Ngắt CPU timer chạy mỗi 1 ms: PI điện áp, cập nhật I_m* dùng cho 20 lần ngắt dòng tiếp theo."

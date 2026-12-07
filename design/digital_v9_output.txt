@@ -1,0 +1,19 @@
+PI ap: Kp = 0.226161, Ki = 4.5223, Tv = 0.001 s: G_PI(z) = (0.228422 -0.223899 z^-1)/(1 - z^-1)
+   heso_P = Kp*Udc_b/I_b = 5.6540, heso_I = Ki*Tv*Udc_b/I_b = 0.11306, gioi han I_m* = +-20 A = +-1.00 pu
+PR: Kp_i = 4.4899, Kr = 4460.84 (Kir = 709.97), wrc = 3.1416
+   biquad cong huong: b0 = Kr K/a0 = 1.114967e-01, a1 = -1.999439, a2 = 0.999686
+   PR ca khau Kp (num_PR) = [4.601427 -8.977342 4.377023], den = [1 -1.999439 0.999686]
+   chuan hoa b*I_b/U_b = [0.204508 -0.398993 0.194534]
+   khu hai k = 3: K_ir,k = 236.7, b0 = 3.714722e-02, a1 = -1.997467, a2 = 0.999686; chuan hoa b0 = 1.650988e-03
+      meo tan so: dinh 150.00 Hz -> 149.972 Hz
+   khu hai k = 5: K_ir,k = 142.0, b0 = 2.226637e-02, a1 = -1.993528, a2 = 0.999686; chuan hoa b0 = 9.896166e-04
+      meo tan so: dinh 250.00 Hz -> 249.872 Hz
+   khu hai k = 7: K_ir,k = 101.4, b0 = 1.588108e-02, a1 = -1.987635, a2 = 0.999687; chuan hoa b0 = 7.058258e-04
+      meo tan so: dinh 350.00 Hz -> 349.648 Hz
+   PR: dinh 50 Hz -> 49.9990 Hz
+   |C(j50Hz)|: lien tuc 714, Tustin 714
+Vong dong lien tuc (LCL + khu hai, tre 1,5Ts): fc = 548 Hz, PM = 48.0, GM = 11.9 dB @ 2912 Hz
+Vong dong so (Tustin, z^-1, ZOH LCL):         fc = 547 Hz, PM = 48.1, GM = 12.3 dB @ 2925 Hz
+   cuc vong kin so: max|p| = 0.99604
+Vong ap lien tuc: fc = 6.85 Hz, PM = 64.9; so (Tv = 1 ms): fc = 6.85 Hz, PM = 63.7, GM = 35.2 dB @ 398 Hz
+PLL: Kp = 178.4, Ki = 15791, heso = 0.2840; 1.2566e-03

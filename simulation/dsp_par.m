@@ -9,10 +9,14 @@ P_dsp.t_en   = t_en;     P_dsp.vref0 = Vref0/Udc_b;  P_dsp.vref1 = Vdc/Udc_b;  P
 P_dsp.udc_min = 50/Udc_b;
 % PI dien ap: vao u_dc (pu Udc_b) -> ra I_m* (pu I_b); Tustin (tr. 6): heso_I = Ki*Ts*IN_max/OUT_max, dung kiv/2*(e_k + e_k-1)
 P_dsp.kpv    = Kp_v*Udc_b/I_b;
-P_dsp.kiv    = Ki_v*Ts*Udc_b/I_b;
+P_dsp.Tv     = Tv;                % vong ap chay moi Tv = 1 ms
+P_dsp.kiv    = Ki_v*Tv*Udc_b/I_b;
 P_dsp.im_max = Im_max/I_b;
 % PR dong dien Tustin (biquad): vao i (pu I_b) -> ra u_L* (pu U_b)
 P_dsp.b_pr   = num_PR*I_b/U_b;   P_dsp.a_pr = den_PR;
+% Khu hai bac 3, 5, 7 (Tustin, moi bac mot biquad, song song voi PR)
+P_dsp.b_hc   = num_HC*I_b/U_b;   P_dsp.a_hc = den_HC;   P_dsp.sw_hc = sw_hc;
+P_dsp.sw_pre = sw_pre;                     % nap truoc trang thai PR khi cho phep PWM (khoi dong khong giat)
 % Notch 100 Hz (Tustin) tren u_dc - huong cai tien, tat
 P_dsp.b_n    = num_N;    P_dsp.a_n = den_N;   P_dsp.sw_notch = sw_notch;
 % Feedforward e_n - huong cai tien, tat

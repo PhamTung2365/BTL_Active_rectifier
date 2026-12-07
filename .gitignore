@@ -16,3 +16,8 @@ simulation/slprj/
 
 # Log mo phong
 *.log
+
+# Tai lieu tham khao mon hoc va ghi am buoi hop (khong dua len repo)
+Digital control for PE/
+Filter Design/
+*.mp4

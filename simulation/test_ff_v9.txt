@@ -1,0 +1,34 @@
+
+=== FF e_n, lưới 220 V  (f_ideal) ===
+Notch = 0, FF e_n = 1, Kp_v = 0.2262 A/V, Ki_v = 4.522 (xi = 0.707, fn = 4.5 Hz), h3/h5/h7 = 0/0/0 %, thoi gian mo phong 101.9 s
+Truoc t_en (cau diode): v_dc = 296.9 V, PLL f = 49.999 Hz
+Khoi dong: |i_s|max = 13.96 A, |i_s - i_s*|max = 10.62 A (50 ms dau)
+[50% tai] Vdc = 399.95 V, gon pp = 3.83 V, I1 = 6.48 A, P = 1008 W, PF = 0.9983, lech pha = 1.81 deg
+          THD_i = 4.70 %, H3/H5/H7/H9 = 4.16/0.87/1.11/0.85 % (so voi I1), |i-i*|max = 0.60 A
+          TDD = 2.37 %, H3/H5/H7/H9 = 2.10/0.44/0.56/0.43 %, max H(11..17) = 0.38 % (so voi I dinh muc)
+          THD_e = 0.00 % (luoi)
+[100% tai] Vdc = 400.02 V, gon pp = 7.40 V, I1 = 12.95 A, P = 2013 W, PF = 0.9986, lech pha = 1.80 deg
+          THD_i = 4.17 %, H3/H5/H7/H9 = 3.92/0.49/0.74/0.59 % (so voi I1), |i-i*|max = 0.67 A
+          TDD = 4.20 %, H3/H5/H7/H9 = 3.95/0.50/0.75/0.60 %, max H(11..17) = 0.55 % (so voi I dinh muc)
+          THD_e = 0.04 % (luoi)
+Nhay tai 50->100%: sut 17.1 V sau 39 ms, ve +/-1% sau 120 ms
+Nhay tai 100->50%: vot 17.6 V, ve +/-1% sau 119 ms
+Dat IEEE 1547 (50% tai): true
+Dat IEEE 1547 (100% tai): true
+
+=== FF e_n, lưới có hài  (f_harm) ===
+Notch = 0, FF e_n = 1, Kp_v = 0.2262 A/V, Ki_v = 4.522 (xi = 0.707, fn = 4.5 Hz), h3/h5/h7 = 5/4/3 %, thoi gian mo phong 109.0 s
+Truoc t_en (cau diode): v_dc = 289.2 V, PLL f = 48.986 Hz
+Khoi dong: |i_s|max = 11.61 A, |i_s - i_s*|max = 6.71 A (50 ms dau)
+[50% tai] Vdc = 399.95 V, gon pp = 3.65 V, I1 = 6.49 A, P = 1008 W, PF = 0.9953, lech pha = 1.63 deg
+          THD_i = 4.10 %, H3/H5/H7/H9 = 3.15/1.69/1.12/0.96 % (so voi I1), |i-i*|max = 0.55 A
+          TDD = 2.07 %, H3/H5/H7/H9 = 1.59/0.85/0.57/0.48 %, max H(11..17) = 0.47 % (so voi I dinh muc)
+          THD_e = 7.07 % (luoi)
+[100% tai] Vdc = 400.02 V, gon pp = 7.05 V, I1 = 12.95 A, P = 2013 W, PF = 0.9958, lech pha = 1.62 deg
+          THD_i = 3.63 %, H3/H5/H7/H9 = 3.48/0.72/0.33/0.46 % (so voi I1), |i-i*|max = 0.50 A
+          TDD = 3.66 %, H3/H5/H7/H9 = 3.50/0.72/0.33/0.46 %, max H(11..17) = 0.34 % (so voi I dinh muc)
+          THD_e = 7.09 % (luoi)
+Nhay tai 50->100%: sut 17.2 V sau 39 ms, ve +/-1% sau 120 ms
+Nhay tai 100->50%: vot 17.6 V, ve +/-1% sau 119 ms
+Dat IEEE 1547 (50% tai): true
+Dat IEEE 1547 (100% tai): true
