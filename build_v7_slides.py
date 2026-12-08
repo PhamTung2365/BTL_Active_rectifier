@@ -331,7 +331,7 @@ s8.notes_slide.notes_text_frame.text = (
     'Đây là cấu trúc điều khiển hai mạch vòng theo bài giảng, mạch lực đã có bộ lọc LCL.\n'
     'Vòng ngoài: so sánh u_dc* với u_dc đo được, bộ PI điện áp cho ra biên độ dòng đặt I_m*.\n'
     'Khối SOGI-PLL lấy điện áp lưới e_n, cho ra sin θ. Nhân I_m* với sin θ được dòng đặt i_s* hình sin, đồng pha với lưới.\n'
-    'Vòng trong: dòng i_s đo ở phía lưới, giữa L_g và tụ lọc. Bộ PR dòng, có thêm các khâu khử hài bậc 3, 5, 7, cho ra điện áp đặt u_s*. '
+    'Vòng trong: dòng i_s đo bằng cảm biến dòng ngay sau nguồn lưới, trước L_g. Bộ PR dòng, có thêm các khâu khử hài bậc 3, 5, 7, cho ra điện áp đặt u_s*. '
     'Chia cho u_dc được hệ số điều chế m, đưa vào khối PWM để tạo xung S1 đến S4.')
 
 # ---- Slide 9: bang chuc nang ----
@@ -418,7 +418,7 @@ s11.notes_slide.notes_text_frame.text = (
 
 # ---- Slide 12: Bode vong ap ----
 s12 = S[11]
-replace_pic(s12, 'Bode vong ap', os.path.join(DES, 'fig_voltage_loop_bode_lcl.png'))
+replace_pic(s12, 'Bode vong ap', os.path.join(DES, 'fig_voltage_loop_bode_lcl.png'), width=Inches(6.1), left=Inches(6.95), top=Inches(1.4))
 nt = s12.notes_slide.notes_text_frame
 nt.text = nt.text.replace('PM = 65,1°', 'PM = 64,9°').replace('1486 Hz, GM = 48,2 dB', '803 Hz, GM = 43,5 dB').replace(
     'có tính vòng dòng và trễ', 'có tính vòng dòng (LCL + khử hài) và trễ').replace(
@@ -544,16 +544,20 @@ s17 = S[16]
 tA = table_by(s17, 'Bang dien bien'); rA = tA.findall(ANS + 'tr')
 ra = add_row_after(tA, rA[-1])
 cells(ra, ['1,3 s (KB 4)', 'Đảo chiều dòng tải 2,5 A → −5 A ⇒ nghịch lưu, trả 2 kW về lưới'])
-rows_h(tA, 0.36); move(s17, 'Bang dien bien', y=1.4)
+rows_h(tA, 0.32); move(s17, 'Bang dien bien', y=1.35)
 tB = table_by(s17, 'Bang kich ban luoi'); rB = tB.findall(ANS + 'tr')
 rb = add_row_after(tB, rB[-1])
 cell_text(rb, 0, '4. Nghịch lưu, lưới 220 V')
 fill_textbox(rb.findall(ANS + 'tc')[1], [[{'align': 'ctr'}, m([Sub('e', 'n'), N('=311sin'), Sub('ω', '1'), I('t'), N(';  '),
                                                                Sub('i', 't'), N(': 2,5 A → −5 A')], sz=1400)]])
 cell_text(rb, 2, 'Trao đổi công suất hai chiều')
-rows_h(tB, 0.38); move(s17, 'Bang kich ban luoi', y=3.45)
+rc = add_row_after(tB, rb)
+cell_text(rc, 0, '5. Tần số lưới ±1%, 100% tải')
+fill_textbox(rc.findall(ANS + 'tc')[1], [[{'align': 'ctr'}, m([I('f'), N(': 50 → 50,5 Hz (0,5 s) → 49,5 Hz (0,9 s)')], sz=1400)]])
+cell_text(rc, 2, 'PLL bám f; PR, khử hài giữ ở 50 Hz')
+rows_h(tB, 0.36); move(s17, 'Bang kich ban luoi', y=3.1)
 drop_ac(s17, 'TextBox 6')
-math_box(s17, 0.47, 5.45, 12.4, 1.45, [
+math_box(s17, 0.47, 5.5, 12.4, 1.45, [
     [t('Tiêu chí', **HB)],
     blt(t('Sóng hài dòng theo IEEE 1547: FFT 5 chu kỳ trước mỗi bước tải, tính theo dòng định mức ', **B16),
         m([Sub(Hat('I'), 'R'), N('=12,86 A')], **B16), t(': TDD < 5%; từng bậc ', **B16), m([I('h'), N('<11')], **B16),
@@ -669,6 +673,26 @@ notes(s23,
       'Vọt áp lớn hơn khi nhảy tải vì bước công suất ở đây là 3 kW, từ +1 kW sang −2 kW, và I_m* bị giới hạn ±20 A. '
       'Kết luận: cùng một cấu trúc điều khiển, bộ biến đổi làm việc được hai chiều.')
 
+# ---- Slide moi sau luoi +-10%: tan so luoi thay doi +-1% ----
+pos = list(prs.slides).index(s21) + 1
+sF = new_slide_like(s22, pos, ['Title 1', 'Slide Number Placeholder 8', 'TextBox 3'])
+T15 = dict(sz=1500)
+b15 = lambda *parts: [t('• ', **T15)] + list(parts)
+set_text(shape(sF, 'TextBox 3'), 'Kết quả – tần số lưới thay đổi ±1% (50 → 50,5 → 49,5 Hz)')
+sF.shapes.add_picture(os.path.join(SIM, 'sim9c_freq_overview.png'), Inches(0.35), Inches(1.42), height=Inches(5.25))
+sF.shapes.add_picture(os.path.join(SIM, 'sim9c_freq_zoom.png'), Inches(7.6), Inches(1.42), width=Inches(5.4))
+T14 = dict(sz=1400)
+b14 = lambda *parts: [t('• ', **T14)] + list(parts)
+math_box(sF, 7.5, 4.45, 5.65, 2.45, [
+    [t('100% tải; PR và khử hài vẫn đặt ở 50 Hz', sz=1500, bold=True)],
+    b14(t('PLL bám sau ≈ 40 ms; ', **T14), m(Sub('f', 'PLL'), **T14), t(' gợn ±0,15 Hz (SOGI cố định 50 Hz)', **T14)),
+    b14(m(Sub('u', 'dc'), **T14), t(' lệch < 0,2 V; ', **T14), m(Sub('i', 's'), **T14), t(' sin, bám ', **T14), m(Sup(Sub('i', 's'), N('*')), **T14),
+        t(', đồng pha ', **T14), m(Sub('e', 'n'), **T14)),
+    b14(t('PF / TDD: 0,9982 / 3,48% (50,5 Hz); 0,9994 / 3,29% (49,5 Hz)', **T14)),
+    [{'space_before': 4}, t('⇒ ', sz=1500, bold=True, color=RED), m([Sub('ω', 'rc'), N('=π rad/s (1% '), Sub('ω', '1'), N(')')], sz=1500, color=RED),
+     t(' đủ rộng: đạt IEEE 1547', sz=1500, bold=True, color=RED)],
+])
+
 # ---- Slide 24: tong ket phan 4 ----
 s24 = S[22]
 tb24 = table_by(s24, 'Bang tong ket'); r24 = tb24.findall(ANS + 'tr')
@@ -679,9 +703,11 @@ cells(r24[6], ['Lưới méo (THD áp 7,1%)', 'Khử hài 3, 5, 7: TDD 3,37%; H5
 copy_fill(r24[1].findall(ANS + 'tc')[2], r24[6].findall(ANS + 'tc')[2])
 r24n = add_row_after(tb24, r24[6])
 cells(r24n, ['Nghịch lưu (trả 2 kW về lưới)', 'P = −1988 W; PF = −0,999; TDD 3,23%', 'Đạt'])
-rows_h(tb24, 0.44)
+r24f = add_row_after(tb24, r24n)
+cells(r24f, ['Tần số lưới ±1% (50 → 50,5 → 49,5 Hz)', 'PLL bám sau ≈ 40 ms; PF ≥ 0,998; TDD ≤ 3,48%', 'Đạt'])
+rows_h(tb24, 0.42)
 drop_ac(s24, 'TextBox 5')
-math_box(s24, 0.47, 5.2, 12.4, 1.2, [
+math_box(s24, 0.47, 5.45, 12.4, 1.2, [
     blt(t('Cấu trúc và tham số theo bài giảng đáp ứng yêu cầu đề bài, cả với lọc LCL và khi đảo chiều công suất', **B16)),
     blt(t('Hạn chế còn lại: hài bậc 3 (≈ 3,2%) do gợn 100 Hz của ', **B16), m(Sub('u', 'dc'), **B16),
         t(' nằm sẵn trong dòng đặt; vọt áp 14,6% khi đảo chiều 3 kW', **B16)),
@@ -731,11 +757,11 @@ rep_m(S[23], [('đủ cho SOGI-PLL, PI điện áp và PR dòng điện (tất c
 # ---- Slide 26: cau truc dieu khien so (theo nhan xet GV) ----
 s26 = S[24]
 p26 = replace_pic(s26, 'fig5_dsp_structure.png', os.path.join(DES, 'fig5_dsp_structure_lcl.png'),
-                  height=Inches(5.3), left=Inches(0.3), top=Inches(1.38))
+                  height=Inches(5.05), left=Inches(0.3), top=Inches(1.45))
 drop_ac(s26, 'TextBox 5')
 math_box(s26, 9.75, 1.4, 3.4, 5.5, [
     [t('Ngoại vi của DSP', **H16)],
-    b15(t('ADC 12 bit (mã 0–4095): 3 kênh ', **T15), m(Sub('i', 's'), **T15), t(' (dòng phía lưới, qua ', **T15),
+    b15(t('ADC 12 bit (mã 0–4095): 3 kênh ', **T15), m(Sub('i', 's'), **T15), t(' (dòng phía lưới, trước ', **T15),
         m(Sub('L', 'g'), **T15), t('), ', **T15), m(Sub('e', 'n'), **T15), t(', ', **T15),
         m(udc_, **T15), t('; ePWM phát SOC tại CTR = 0', **T15)),
     b15(t('ePWM1, ePWM2: 20 kHz, đếm lên–xuống, TBPRD = 2500; CMPA nạp qua thanh ghi đệm', **T15)),
@@ -748,7 +774,7 @@ math_box(s26, 9.75, 1.4, 3.4, 5.5, [
 ])
 notes(s26,
       '[Chỉ: phần mạch lực phía trên] Đây là sơ đồ cấu trúc điều khiển ở Phần 3, ghép với cầu H và bộ lọc LCL, và đánh dấu phần nằm trong DSP bằng khung xanh.\n'
-      '[Chỉ: ba khối ADC] Ba đại lượng đo là dòng lưới i_s giữa L_g và tụ lọc, áp lưới e_n và áp một chiều u_dc. '
+      '[Chỉ: ba ký hiệu ADC] Ba đại lượng đo là dòng lưới i_s (cảm biến ngay sau nguồn lưới, trước L_g), áp lưới e_n và áp một chiều u_dc. '
       'Mỗi kênh qua ADC 12 bit; ePWM phát lệnh bắt đầu chuyển đổi tại đáy bộ đếm, CTR = 0.\n'
       '[Chỉ: khối ePWM] ePWM1 và ePWM2 chạy 20 kHz, đếm lên–xuống với TBPRD = 2500; giá trị so sánh ghi vào thanh ghi đệm, có hiệu lực ở chu kỳ sau.\n'
       '[Chỉ: dòng chữ dưới khung và khung xanh lá] Có hai chu kỳ trích mẫu. Ngắt ADC mỗi T_s = 50 µs chạy SOGI-PLL, PR dòng với khử hài, khối chia và ghi CMPA. '
@@ -852,7 +878,7 @@ notes(s33,
 
 # ---- Slide 34: on dinh ban so ----
 s34 = S[32]
-replace_pic(s34, 'fig5_current_loop_z.png', os.path.join(DES, 'fig5_current_loop_z.png'), width=Inches(4.64))
+replace_pic(s34, 'fig5_current_loop_z.png', os.path.join(DES, 'fig5_current_loop_z.png'), width=Inches(4.9), left=Inches(0.35), top=Inches(1.4))
 tb34 = table_by(s34, 'Bang on dinh'); r34 = tb34.findall(ANS + 'tr')
 cells(r34[1], ['Dòng – liên tục: (PR + khử hài)·LCL, trễ 1,5Ts', '548 Hz', '48,0°', '11,9 dB'])
 cells(r34[2], ['Dòng – số: Tustin · z⁻¹ · ZOH{LCL}', '547 Hz', '48,1°', '12,3 dB'])
@@ -860,9 +886,9 @@ cells(r34[3], ['Áp – PI Tustin, Tv = 1 ms', '6,85 Hz', '63,7°', '35,2 dB'])
 cells(r34[4], ['Áp – liên tục (đối chiếu)', '6,85 Hz', '64,9°', '43,5 dB'])
 drop_ac(s34, 'TextBox 5')
 Gz = lambda nm: [Sub('G', nm), N('(z)')]
-math_box(s34, 0.45, 5.4, 12.5, 1.3, [
+math_box(s34, 5.43, 5.0, 7.6, 1.8, [
     [m([Sub('L', 'i'), N('(z)=[')] + Gz('PR') + [N('+')] + Gz('KH') + [N(']·'), Sup('z', N('−1')), N('·ZOH{'), Sub('G', 'LCL'), N('(s)}')], sz=1600),
-     t('   — đối tượng là LCL đầy đủ, không xấp xỉ', sz=1400, italic=True)],
+     t('  — LCL đầy đủ, không xấp xỉ', sz=1400, italic=True)],
     [t('Tustin cho bộ điều khiển; ', sz=1400), m(Sup('z', N('−1')), sz=1400), t(': 1 chu kỳ tính toán; ZOH: PWM giữ giá trị (≈ 0,5', sz=1400),
      m(Ts_, sz=1400), t('). Cực vòng kín: max|p| = 0,996 < 1 ⇒ ổn định', sz=1400)],
 ])
@@ -1030,7 +1056,7 @@ cell_paras(r40[2], 1, [
 cell_paras(r40[3], 1, [
     [m(Sub('V', 'dc'), **C15), t(' = 400 V; PF = 0,999; TDD 3,38% < 5%, từng bậc đạt IEEE 1547', **C15)],
     [t('Nhảy tải 50 ↔ 100%: lệch 17,1 / 17,6 V (< 5%), hồi phục 0,12 s; lưới ±10%: TDD ≤ 3,38%', **C15)],
-    [t('Lưới méo (THD áp 7,1%): TDD 3,37% nhờ khử hài; nghịch lưu: P = −1988 W, PF = −0,999', **C15)],
+    [t('Lưới méo (THD áp 7,1%): TDD 3,37% nhờ khử hài; nghịch lưu: P = −1988 W, PF = −0,999; tần số ±1%: TDD ≤ 3,48%', **C15)],
 ])
 cell_paras(r40[4], 1, [
     [t('ADC 12 bit, float32, Tustin; vòng dòng ', **C15), m([Ts_, N('=50 μs')], **C15), t(', vòng áp ', **C15),
@@ -1148,6 +1174,15 @@ for sl_, sub_ in ((s_par, 'F. Tính toán thông số mạch lực'), (s_lcl, 'G
 notes(S[3], S[3].notes_slide.notes_text_frame.text.replace('cách tính ở hai slide sau', 'cách tính ở slide sau'))
 notes(S[38], 'Các slide sau là tài liệu tham khảo và phụ lục: A – hàm truyền vòng áp; B, C – gợn 100 Hz và hài bậc 3; '
       'E – giả mã hai chương trình ngắt; F, G – tính toán thông số mạch lực và bộ lọc LCL. Em xin phép trình bày khi thầy cần.')
+
+# ======================= Bo slide luong tu ADC (khong lien ket voi slide truoc/sau) =======================
+_q = ' (kiểm chứng bằng mô phỏng ở cuối phần)'
+_hit = [sl_ for sl_ in prs.slides if any(x.text and _q in x.text for x in mtexts(sl_._element))]
+assert len(_hit) == 1, len(_hit)
+rep_m(_hit[0], [(_q, '')])
+_lst = prs.slides._sldIdLst
+_el = _lst[list(prs.slides).index(s38)]
+prs.part.drop_rel(_el.rId); _lst.remove(_el)
 
 # ======================= Notes slide 1-39 theo kich ban 15 phut =======================
 # Nguon: Kich_ban_toan_bo_15phut.md. "👉 x" -> "[Chỉ: x]", "🗣 "..."" -> loi noi; slide phu luc giu notes day du.

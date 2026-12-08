@@ -21,7 +21,8 @@ def switch(d, name, at):
     return top, bot
 
 
-def build(d):
+def build(d, lead=0.4, is_label=True):
+    """lead: doan day tu nguon toi L_g (dai hon khi can dat cam bien dong o day)."""
     d.config(unit=2.0)
     H = 8.0                      # thanh cai DC+
     xa, xb = 8.6, 12.6           # nhanh S1-S4, nhanh S3-S2
@@ -51,9 +52,9 @@ def build(d):
     ylow = ybot - 1.0            # day ve cua nguon
     d.add(elm.Dot().at((xa, ya)))
     d.add(elm.SourceSin().at((xs, ylow)).toy(ya).up().label("$e_n$", loc="bottom", ofst=0.3))
-    d.add(elm.Line().right(0.4))
+    d.add(elm.Line().right(lead))
     d.add(elm.Inductor2(loops=3).right(1.9).label("$L_g, r_{Lg}$", loc="top"))
-    d.add(elm.Line().right(0.9).label("$i_s$ →", loc="top"))
+    d.add(elm.Line().right(0.9).label("$i_s$ →" if is_label else "", loc="top"))
     nd = d.add(elm.Dot())
     d.add(elm.Line().right(0.3))
     d.add(elm.Inductor2(loops=3).right(1.9).label("$L_i, r_{Li}$", loc="top"))

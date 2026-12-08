@@ -27,10 +27,10 @@ for h = [1 3 5 7]
 end
 
 blue = [0 0.447 0.741]; red = [0.85 0.325 0.098];
-f = figure('Visible', 'off', 'Color', 'w', 'Position', [0 0 1000 760]);
+f = figure('Visible', 'off', 'Color', 'w', 'Position', [0 0 820 640]);
 bode_draw(f, {frdL, frdLCL}, w, {'Thiết kế: PR · lọc L · trễ 1,5T_s', 'Kiểm tra: (PR + khử hài) · LCL · trễ 1,5T_s'}, ...
-  sprintf('Vòng dòng điện: f_c = %.0f Hz; PM = %.1f°; GM = %.1f dB (LCL + khử hài)', wc1/2/pi, pm1, 20*log10(gm1)), [blue; red]);
-annotate_margins(f, wc1/2/pi, pm1, wg1/2/pi, 20*log10(gm1));
+  sprintf('Vòng dòng điện: f_c = %.0f Hz; PM = %.1f°; GM = %.1f dB (LCL + khử hài)', wc1/2/pi, pm1, 20*log10(gm1)), [blue; red], 17);
+annotate_margins(f, wc1/2/pi, pm1, wg1/2/pi, 20*log10(gm1), 16);
 drawnow; exportgraphics(f, fullfile(fig, 'fig_current_loop_bode_lcl.png'), 'Resolution', 150); close(f);
 
 % Vong ap: PI . T_i . K_v/s, T_i = vong dong kin (LCL + khu hai, Pade cho tre)
@@ -41,8 +41,8 @@ wv = 2*pi*logspace(-1, 4, 4000);
 frdV = frd(squeeze(freqresp(Gpi*Ti*Gv, wv)), wv);
 [gmv, pmv, wgv, wcv] = margin(frdV);
 fprintf('Vong ap: Kp = %.3f, Ki = %.2f, fc = %.2f Hz, PM = %.1f deg, GM = %.1f dB (f = %.0f Hz)\n', Kp_v, Ki_v, wcv/2/pi, pmv, 20*log10(gmv), wgv/2/pi);
-f = figure('Visible', 'off', 'Color', 'w', 'Position', [0 0 1000 760]);
+f = figure('Visible', 'off', 'Color', 'w', 'Position', [0 0 860 640]);
 bode_draw(f, {frdV}, wv, {'G_{PI}T_iK_v/s (vòng dòng LCL + khử hài, trễ 1,5T_s)'}, ...
-  sprintf('Vòng điện áp: K_p = %.3f, K_i = %.2f; f_c = %.1f Hz, PM = %.1f°, GM = %.1f dB', Kp_v, Ki_v, wcv/2/pi, pmv, 20*log10(gmv)), red);
-annotate_margins(f, wcv/2/pi, pmv, wgv/2/pi, 20*log10(gmv));
+  sprintf('Vòng điện áp: K_p = %.3f, K_i = %.2f', Kp_v, Ki_v), red, 18);
+annotate_margins(f, wcv/2/pi, pmv, wgv/2/pi, 20*log10(gmv), 17);
 drawnow; exportgraphics(f, fullfile(fig, 'fig_voltage_loop_bode_lcl.png'), 'Resolution', 150); close(f);

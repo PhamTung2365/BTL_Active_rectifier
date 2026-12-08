@@ -37,10 +37,12 @@ add_block('built-in/Subsystem', ctl, 'Position', [350 20 490 100]);
 add_block('built-in/Subsystem', res, 'Position', [540 20 680 100]);
 
 %% ===================== H-BRIDGE (mach luc) ===========================
-% Nguon luoi: e = sqrt(2) U_grid [sin(wt) + h3 sin(3wt) + h5 sin(5wt) + h7 sin(7wt)]
+% Nguon luoi: e = sqrt(2) U_grid [sin(th) + h3 sin(3th) + h5 sin(5th) + h7 sin(7th)], th = tich phan 2*pi*f(t)
 blk(hb, 'Clock', 'simulink/Sources/Clock', [20 40 50 70]);
+% Pha luoi lien tuc khi tan so nhay bac (kich ban tan so): f = f_grid + df1 (t > t_f1) + df2 (t > t_f2)
+th_g = '2*pi*(f_grid*u+df1*(u>t_f1)*(u-t_f1)+df2*(u>t_f2)*(u-t_f2))';
 blk(hb, 'e_grid', 'simulink/User-Defined Functions/Fcn', [80 0 300 40], 'Expr', ...
-    'sqrt(2)*U_grid*(sin(2*pi*f_grid*u)+h3*sin(3*2*pi*f_grid*u)+h5*sin(5*2*pi*f_grid*u)+h7*sin(7*2*pi*f_grid*u))');
+    sprintf('sqrt(2)*U_grid*(sin(%s)+h3*sin(3*%s)+h5*sin(5*%s)+h7*sin(7*%s))', th_g, th_g, th_g, th_g));
 blk(hb, 'Grid e_n', 'spsControlledVoltageSourceLib/Controlled Voltage Source', [330 100 370 160], ...
     'Initialize', 'off', 'Orientation', 'down');
 blk(hb, 'Ground', 'spsGroundLib/Ground', [335 250 365 275]);

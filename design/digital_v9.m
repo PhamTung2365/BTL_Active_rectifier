@@ -37,10 +37,10 @@ Lz = frd(squeeze(freqresp(Cz*Gz/z, wz)), wz);
 out('Vong dong lien tuc (LCL + khu hai, tre 1,5Ts): fc = %.0f Hz, PM = %.1f, GM = %.1f dB @ %.0f Hz\n', wc0/2/pi, pm0, 20*log10(gm0), wg0/2/pi);
 out('Vong dong so (Tustin, z^-1, ZOH LCL):         fc = %.0f Hz, PM = %.1f, GM = %.1f dB @ %.0f Hz\n', wc1/2/pi, pm1, 20*log10(gm1), wg1/2/pi);
 out('   cuc vong kin so: max|p| = %.5f\n', max(abs(pole(feedback(Cz*Gz/z, 1)))));
-f = figure('Visible', 'off', 'Color', 'w', 'Position', [0 0 1000 760]);
+f = figure('Visible', 'off', 'Color', 'w', 'Position', [0 0 700 680]);
 bode_draw(f, {Lc, Lz}, wz, {'Liên tục: (PR + khử hài)·LCL·e^{-1,5sT_s}', 'Số: Tustin · z^{-1} · ZOH\{LCL\}'}, ...
-  sprintf('Vòng dòng số: f_c = %.0f Hz, PM = %.1f°, GM = %.1f dB', wc1/2/pi, pm1, 20*log10(gm1)));
-annotate_margins(f, wc1/2/pi, pm1, wg1/2/pi, 20*log10(gm1));
+  sprintf('Vòng dòng số: f_c = %.0f Hz, PM = %.1f°, GM = %.1f dB', wc1/2/pi, pm1, 20*log10(gm1)), [], 17);
+annotate_margins(f, wc1/2/pi, pm1, wg1/2/pi, 20*log10(gm1), 15);
 drawnow; exportgraphics(f, fullfile(fig, 'fig5_current_loop_z.png'), 'Resolution', 150); close(f);
 % ---- Vong ap so (T_v = 1 ms): PI Tustin . ZOH_Tv{T_i . Kv/s} ----
 Ti = minreal(feedback(Cc*Glcl*pade(exp(-Td*s), 4), 1));

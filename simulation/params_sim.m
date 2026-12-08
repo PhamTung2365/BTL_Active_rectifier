@@ -121,6 +121,9 @@ t_down  = 1.00;          % cat 50% tai (100% -> 50%)
 t_end   = 1.30;
 % Kich ban nghich luu (tat mac dinh): tai t_rev dong tai DC doi thanh I_rev < 0 (nguon DC tra cong suat ve luoi)
 t_rev   = 99;            % (lon hon t_end = tat; Step chi nhan gia tri huu han)
+% Kich ban tan so luoi (tat mac dinh): f nhay them df1 tai t_f1, them df2 tai t_f2 (pha lien tuc)
+df1 = 0;  t_f1 = 99;
+df2 = 0;  t_f2 = 99;
 I_rev   = -I_load;       % -5 A: -2 kW
 
 %% 8. He so da chuan hoa cho DSP (goi lai dsp_par sau khi doi Kp_v, Ki_v, sw_*, ...)

@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
-"""So do cau truc dieu khien hai mach vong voi mach luc LCL (thay hinh draw.io cu dung loc L) - slide 8."""
+"""So do cau truc dieu khien hai mach vong voi mach luc LCL - slide 7.
+Theo kieu hinh cu: cam bien ap e_n, u_dc; cam bien dong i_s truoc L_g (khop mo hinh Simulink);
+nut cong tron (x), khau nhan vuong, mui ten rong S1-S4."""
 import os
 import matplotlib
 matplotlib.rcParams['mathtext.fontset'] = 'stix'
 import schemdraw
 import schemdraw.elements as elm
-import schemdraw.dsp as dsp
 import schemdraw.flow as flow
-import draw_power_lcl as pc
+import ctrl_parts as cp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIG = os.path.join(HERE, "figures")
@@ -15,8 +16,8 @@ schemdraw.config(fontsize=19, font='Times New Roman', lw=1.5)
 FS = 17
 
 
-def box(d, xc, yc, w, h, text):
-    return d.add(flow.Box(w=w, h=h).at((xc - w/2, yc)).anchor('W').label(text, fontsize=FS))
+def box(d, xc, yc, w, h, text, fs=FS):
+    return d.add(flow.Box(w=w, h=h).at((xc - w/2, yc)).anchor('W').label(text, fontsize=fs))
 
 
 def arr(d, p, q, label=None, loc='top', ofst=0.1):
@@ -26,60 +27,58 @@ def arr(d, p, q, label=None, loc='top', ofst=0.1):
     return d.add(a)
 
 
-def line(d, *pts):
-    for p, q in zip(pts[:-1], pts[1:]):
-        d.add(elm.Line().at(p).to(q))
+def sign(d, x, y):
+    d.add(elm.Label().at((x, y)).label('−', fontsize=FS + 4))
 
 
 with schemdraw.Drawing(show=False) as d:
-    c = pc.build(d)
-    H, ya, ylow, ybot, xr = c['H'], c['ya'], c['ylow'], c['ybot'], c['xr']
-    yc = -3.4                     # hang khoi dieu khien
-    r = 0.35                      # ban kinh nut cong / nhan
+    c = cp.power_with_sensors(d)
+    ya, ylow, ybot = c['ya'], c['ylow'], c['ybot']
+    yc = -3.4
 
-    # --- vong ap ---
-    d.add(elm.Line().at((-5.6, yc)).to((-3.4 - r, yc)).label('$u_{dc}^*$', loc='top', ofst=0.15))
-    d.add(elm.Arrow().at((-3.6 - r, yc)).to((-3.4 - r, yc)))
-    sv = d.add(dsp.SumSigma().at((-3.4, yc)).anchor('center')) if False else d.add(dsp.Sum().at((-3.4 - r, yc)).anchor('W'))
-    b_pi = box(d, -0.85, yc, 3.2, 1.4, 'ĐC điện áp PI')
+    # --- hang dieu khien ---
+    d.add(elm.Line().at((-6.0, yc)).to((-4.6, yc)).label('$u_{dc}^*$', loc='top', ofst=0.15))
+    sv = cp.put(d, cp.SumX(), (-4.6, yc), 'W')
+    d.add(elm.Arrow().at((-4.8, yc)).to(sv.W))
+    b_pi = box(d, -2.05, yc, 3.0, 1.4, 'ĐC điện áp PI')
     arr(d, sv.E, b_pi.W)
-    mx = d.add(dsp.Mixer().at((2.05, yc)).anchor('W'))
+    mx = cp.put(d, cp.MultBox(), (0.25, yc), 'W')
     arr(d, b_pi.E, mx.W, '$I_m^*$')
-    # --- vong dong ---
-    si = d.add(dsp.Sum().at((3.75, yc)).anchor('W'))
+    si = cp.put(d, cp.SumX(), (2.05, yc), 'W')
     arr(d, mx.E, si.W, '$i_s^*$')
-    b_pr = box(d, 7.15, yc, 4.1, 1.4, 'PR dòng + khử hài')
+    b_pr = box(d, 5.35, yc, 4.1, 1.4, 'PR dòng + khử hài')
     arr(d, si.E, b_pr.W)
-    b_dv = box(d, 10.4, yc, 1.1, 1.2, '÷')
+    b_dv = box(d, 8.65, yc, 1.1, 1.2, '÷')
     arr(d, b_pr.E, b_dv.W, '$u_s^*$')
-    b_pwm = box(d, 12.55, yc, 1.9, 1.3, 'PWM')
+    b_pwm = box(d, 10.95, yc, 1.9, 1.3, 'PWM')
     arr(d, b_dv.E, b_pwm.W, '$m$')
-    arr(d, b_pwm.N, (b_pwm.N[0], ybot - 0.12), '$S_1–S_4$', loc='bottom', ofst=0.15)
+    cp.put(d, cp.HollowUp(length=ybot - 0.12 - b_pwm.N[1]), b_pwm.N, 'S')
+    d.add(elm.Label().at((b_pwm.N[0] + 0.45, (b_pwm.N[1] + ybot) / 2)).label('$S_1–S_4$', fontsize=FS + 2, halign='left'))
 
-    # --- SOGI-PLL: do e_n tai dau luoi ---
-    d.add(elm.Dot().at((0, ya)))
-    b_pll = box(d, -2.6, 0.2, 2.6, 1.1, 'SOGI-PLL')
-    line(d, (0, ya), (-2.6, ya))
-    arr(d, (-2.6, ya), b_pll.N, '$e_n$', loc='bottom', ofst=0.15)
-    line(d, b_pll.S, (-2.6, -1.4), (mx.N[0], -1.4))
-    arr(d, (mx.N[0], -1.4), mx.N, '$\\sin\\hat\\theta$', loc='bottom', ofst=0.1)
+    # --- e_n -> SOGI-PLL -> sin(theta) ---
+    xe = -3.1
+    eo = c['e_out']
+    cp.line(d, eo, (xe, eo[1]))
+    b_pll = box(d, xe, 0.45, 2.6, 1.0, 'SOGI-PLL')
+    arr(d, (xe, eo[1]), b_pll.N, '$e_n$', loc='bottom', ofst=0.15)
+    cp.line(d, b_pll.S, (xe, -1.45), (mx.N[0], -1.45))
+    arr(d, (mx.N[0], -1.45), mx.N, r'$\sin\hat\theta$', loc='bottom', ofst=0.1)
 
-    # --- phan hoi dong luoi i_s: cam bien dong (vong tron om day) tren doan L_g, truoc nut C_f ---
-    # (khop mo hinh Simulink: luoi -> 'i_s meas' -> L_g -> nut C_f -> L_i; giong hinh slide 25)
-    xi, rs = 2.6, 0.2
-    d.add(flow.Circle(r=rs).at((xi, ya)).anchor('center').color('#1f4e9c'))
-    line(d, (xi, ya - rs), (xi, 0.5), (si.N[0], 0.5))
-    arr(d, (si.N[0], 0.5), si.N, '$i_s$', loc='bottom', ofst=0.1)
-    d.add(elm.Label().at((si.N[0] + 0.5, yc + 0.7)).label('−', fontsize=FS + 4))
+    # --- i_s: tu cam bien xuong nut cong (nhay qua day ve) ---
+    xi = c['i_out'][0]
+    yi = 0.35
+    cp.vline_hop(d, xi, ya, yi, ylow)
+    cp.line(d, (xi, yi), (si.N[0], yi))
+    arr(d, (si.N[0], yi), si.N, '$i_s$', loc='bottom', ofst=0.1)
+    sign(d, si.N[0] + 0.55, yc + 0.65)
 
-    # --- phan hoi u_dc ---
-    xu = xr + 1.3
-    yu = yc - 2.0
-    d.add(elm.Line().at((xr, H)).to((xu, H)))
-    d.add(elm.Dot().at((xr, H)))
-    line(d, (xu, H), (xu, yu), (sv.S[0], yu))
+    # --- u_dc: tu cam bien ve nut cong ap va khoi chia ---
+    uo = c['u_out']
+    xu, yu = uo[0] + 0.6, yc - 2.0
+    cp.line(d, uo, (xu, uo[1]), (xu, yu), (sv.S[0], yu))
+    d.add(elm.Label().at((xu + 0.15, (uo[1] + yu) / 2)).label('$u_{dc}$', halign='left'))
     arr(d, (sv.S[0], yu), sv.S, '$u_{dc}$', loc='bottom', ofst=0.1)
-    d.add(elm.Label().at((sv.S[0] - 0.5, yc - 0.7)).label('−', fontsize=FS + 4))
+    sign(d, sv.S[0] - 0.55, yc - 0.65)
     d.add(elm.Dot().at((b_dv.S[0], yu)))
     arr(d, (b_dv.S[0], yu), b_dv.S, '$u_{dc}$', loc='bottom', ofst=0.1)
 

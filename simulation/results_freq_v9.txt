@@ -1,0 +1,7 @@
+KICH BAN TAN SO LUOI +-1% (AR_cont, PR + khu hai dat tai 50 Hz, w_rc = pi) - 2026-12-08 14:16, mo phong 95.2 s
+Tai 100% tu t = 0.2 s; f: 50 -> 50.5 Hz tai 0.5 s -> 49.5 Hz tai 0.9 s
+[f = 50.0 Hz, 0.40-0.50 s] Vdc = 400.25 V, gon pp = 7.95 V, I1 = 12.91 A, PF = 0.9989, TDD = 3.34 %, H3/H5/H7 = 3.16/0.02/0.08 %, |i-i*|max = 0.89 A, f_PLL = 50.000 Hz (gon pp 0.00 Hz), |th_PLL - th|max = 0.00 do
+[f = 50.5 Hz, 0.80-0.90 s] Vdc = 400.00 V, gon pp = 7.24 V, I1 = 12.96 A, PF = 0.9982, TDD = 3.48 %, H3/H5/H7 = 3.33/0.05/0.19 %, |i-i*|max = 0.85 A, f_PLL = 50.500 Hz (gon pp 0.29 Hz), |th_PLL - th|max = 0.89 do
+[f = 49.5 Hz, 1.20-1.30 s] Vdc = 400.00 V, gon pp = 7.37 V, I1 = 12.94 A, PF = 0.9994, TDD = 3.29 %, H3/H5/H7 = 3.07/0.12/0.20 %, |i-i*|max = 0.92 A, f_PLL = 49.500 Hz (gon pp 0.29 Hz), |th_PLL - th|max = 0.90 do
+Buoc tan so 50.0 -> 50.5 Hz: |u_dc - 400|max (loc 10 ms) = 0.16 V sau 8 ms; PLL vao +-0,05 Hz sau 34 ms; |th_PLL - th|max = 1.43 do sau 11 ms; |i-i*|max = 0.87 A; I_m* = 11.70..13.37 A
+Buoc tan so 50.5 -> 49.5 Hz: |u_dc - 400|max (loc 10 ms) = 0.15 V sau 14 ms; PLL vao +-0,05 Hz sau 40 ms; |th_PLL - th|max = 2.02 do sau 15 ms; |i-i*|max = 1.03 A; I_m* = 11.65..13.35 A
