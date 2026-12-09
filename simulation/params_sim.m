@@ -124,6 +124,9 @@ t_rev   = 99;            % (lon hon t_end = tat; Step chi nhan gia tri huu han)
 % Kich ban tan so luoi (tat mac dinh): f nhay them df1 tai t_f1, them df2 tai t_f2 (pha lien tuc)
 df1 = 0;  t_f1 = 99;
 df2 = 0;  t_f2 = 99;
+% Kich ban dien ap luoi (tat mac dinh): bien do nhay them dU1 (pu) tai t_U1, them dU2 tai t_U2
+dU1 = 0;  t_U1 = 99;
+dU2 = 0;  t_U2 = 99;
 I_rev   = -I_load;       % -5 A: -2 kW
 
 %% 8. He so da chuan hoa cho DSP (goi lai dsp_par sau khi doi Kp_v, Ki_v, sw_*, ...)

@@ -10,10 +10,10 @@
 | 1. Bài toán thiết kế | 3–4 | 1:09 |
 | 2. Mô hình hóa | 5–6 | 0:51 |
 | 3. Cấu trúc điều khiển, tổng hợp bộ điều chỉnh | 7–13 | 2:23 |
-| 4. Mô phỏng, kiểm chứng | 14–24 | 3:34 |
+| 4. Mô phỏng, kiểm chứng | 14–24 | 3:46 |
 | 5. Thiết kế điều khiển số | 25–38 | 4:08 |
 | 6. Kết luận | 39 | 0:40 |
-| **Tổng** | | **13:15** |
+| **Tổng** | | **13:27** |
 
 *Để dư ~1,5–2 phút cho lúc chỉ đồ thị, ngừng nghỉ, nói chậm ở slide ⭐ → thực tế khoảng 15 phút.*
 
@@ -94,7 +94,7 @@
 
 **Slide 16 – Kịch bản và tiêu chí đánh giá** ⭐
 👉 Bảng kịch bản, rồi mục Tiêu chí.
-🗣 "Tải nhảy 50 lên 100% ở 0,6 s và về lại ở 1,0 s. Theo yêu cầu của thầy, thêm kịch bản nghịch lưu: ở 1,3 s phía DC trả 2 kW về lưới. Lưới xét 220 V, ± 10%, lưới méo 7,1% và tần số lưới lệch ±1%. Sóng hài đánh giá theo IEEE 1547: TDD dưới 5% và giới hạn từng bậc."
+🗣 "Tải nhảy 50 lên 100% ở 0,6 s và về lại ở 1,0 s. Theo yêu cầu của thầy, thêm kịch bản nghịch lưu: ở 1,3 s phía DC trả 2 kW về lưới. Lưới xét 220 V; ở đầy tải cho lưới nhảy ±10% và tần số lệch ±1%; thêm lưới méo 7,1%. Sóng hài đánh giá theo IEEE 1547: TDD dưới 5% và giới hạn từng bậc."
 
 **Slide 17 – Kết quả toàn cảnh**
 🗣 "u_dc tăng lên 400 V sau khi cho phép PWM, dòng lưới sin đồng pha, PLL khóa 50 Hz sau khoảng 60 ms."
@@ -108,7 +108,8 @@
 🗣 "Mọi bậc hài nằm dưới đường giới hạn IEEE 1547; chỉ bậc 3 đáng kể do gợn 100 Hz. PF 0,9989, TDD 3,38%."
 
 **Slide 20 – Lưới ±10%**
-🗣 "Ở 198 V và 242 V hệ vẫn bám 400 V, PF trên 0,998, TDD khoảng 3,3%."
+👉 Đồ thị trái, rồi bảng.
+🗣 "Tải giữ 100%, chỉ lưới nhảy 220 lên 242 rồi xuống 198 V. u_dc lệch tối đa 7,7 V, về ±1% sau 79 ms; dòng tự đổi biên độ, vẫn sin, đồng pha. PF trên 0,998, TDD khoảng 3,3%."
 
 **Slide 21 – Tần số lưới ±1%**
 👉 Đồ thị tần số dưới cùng, rồi hình zoom bên phải.

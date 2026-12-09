@@ -1,0 +1,7 @@
+KICH BAN DIEN AP LUOI +-10% (AR_cont, tai 100% co dinh) - 2026-12-09 21:57, mo phong 93.2 s
+Tai 100% tu t = 0.2 s; U: 220 -> 242 V tai 0.5 s -> 198 V tai 0.9 s
+[U = 220 V, 0.40-0.50 s] Vdc = 400.25 V, gon pp = 7.95 V, I1 = 12.91 A (I1rms = 9.13 A), I_m* = 12.46 A, |m|max = 0.780, PF = 0.9989, TDD = 3.34 %, H3/H5/H7 = 3.16/0.02/0.08 %, |i-i*|max = 0.89 A
+[U = 242 V, 0.80-0.90 s] Vdc = 400.00 V, gon pp = 7.30 V, I1 = 11.76 A (I1rms = 8.32 A), I_m* = 11.28 A, |m|max = 0.855, PF = 0.9987, TDD = 3.28 %, H3/H5/H7 = 3.19/0.09/0.03 %, |i-i*|max = 0.76 A
+[U = 198 V, 1.20-1.30 s] Vdc = 400.01 V, gon pp = 7.32 V, I1 = 14.40 A (I1rms = 10.18 A), I_m* = 14.00 A, |m|max = 0.703, PF = 0.9992, TDD = 3.26 %, H3/H5/H7 = 3.19/0.04/0.03 %, |i-i*|max = 0.78 A
+Buoc ap 220 -> 242 V: u_dc - 400 (loc 10 ms) cuc tri = +4.16 V sau 11 ms; ve +/-1% sau 14 ms; |i_s|max = 14.55 A; |i-i*|max = 2.58 A; I_m* = 10.32..13.21 A
+Buoc ap 242 -> 198 V: u_dc - 400 (loc 10 ms) cuc tri = -7.74 V sau 12 ms; ve +/-1% sau 79 ms; |i_s|max = 15.23 A; |i-i*|max = 3.60 A; I_m* = 11.27..15.25 A

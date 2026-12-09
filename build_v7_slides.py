@@ -12,7 +12,7 @@ from omml import I, N, Sub, Sup, Frac, Sqrt, Abs, Hat, make_math_shape, fill_tex
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, 'Active Rectifier_v6.pptx')
-DST = os.path.join(ROOT, 'Active Rectifier_v7.pptx')
+DST = os.environ.get('V7_OUT', os.path.join(ROOT, 'Active Rectifier_v7.pptx'))
 DES = os.path.join(ROOT, 'design', 'figures')
 RED = 'C02134'
 P_NS = '{http://schemas.openxmlformats.org/presentationml/2006/main}'
@@ -545,7 +545,10 @@ tA = table_by(s17, 'Bang dien bien'); rA = tA.findall(ANS + 'tr')
 ra = add_row_after(tA, rA[-1])
 cells(ra, ['1,3 s (KB 4)', 'Đảo chiều dòng tải 2,5 A → −5 A ⇒ nghịch lưu, trả 2 kW về lưới'])
 rows_h(tA, 0.32); move(s17, 'Bang dien bien', y=1.35)
+cell_text(rA[0], 1, 'Sự kiện tải (KB 1, 3, 4)')
 tB = table_by(s17, 'Bang kich ban luoi'); rB = tB.findall(ANS + 'tr')
+cell_text(rB[2], 0, '2. Điện áp lưới ±10%, 100% tải')
+fill_textbox(rB[2].findall(ANS + 'tc')[1], [[{'align': 'ctr'}, m([I('U'), N(': 220 → 242 V (0,5 s) → 198 V (0,9 s)')], sz=1400)]])
 rb = add_row_after(tB, rB[-1])
 cell_text(rb, 0, '4. Nghịch lưu, lưới 220 V')
 fill_textbox(rb.findall(ANS + 'tc')[1], [[{'align': 'ctr'}, m([Sub('e', 'n'), N('=311sin'), Sub('ω', '1'), I('t'), N(';  '),
@@ -559,7 +562,7 @@ rows_h(tB, 0.36); move(s17, 'Bang kich ban luoi', y=3.1)
 drop_ac(s17, 'TextBox 6')
 math_box(s17, 0.47, 5.5, 12.4, 1.45, [
     [t('Tiêu chí', **HB)],
-    blt(t('Sóng hài dòng theo IEEE 1547: FFT 5 chu kỳ trước mỗi bước tải, tính theo dòng định mức ', **B16),
+    blt(t('Sóng hài dòng theo IEEE 1547: FFT 5 chu kỳ trước mỗi bước nhảy, tính theo dòng định mức ', **B16),
         m([Sub(Hat('I'), 'R'), N('=12,86 A')], **B16), t(': TDD < 5%; từng bậc ', **B16), m([I('h'), N('<11')], **B16),
         t(': 4%, 11–17: 2%, 17–23: 1,5%, 23–35: 0,6%, ≥ 35: 0,3%', **B16)),
     blt(t('Đáp ứng động: độ sụt / vọt ', **B16), m(Sub('u', 'dc'), **B16), t(' (lọc trung bình 10 ms), thời gian về ±1%; PF và góc lệch pha giữa ', **B16),
@@ -568,7 +571,7 @@ math_box(s17, 0.47, 5.5, 12.4, 1.45, [
 notes(s17,
       '[Chỉ: bảng trên] Trước 0,6 s hệ xác lập ở 50% tải. Tại 0,6 s tải tăng lên 100%, tức 2 kW; tại 1,0 s giảm lại 50%. '
       'Kịch bản 4 thêm theo yêu cầu của thầy: tại 1,3 s dòng tải đổi dấu từ 2,5 A sang −5 A, phía DC trả 2 kW về lưới, bộ biến đổi chuyển sang nghịch lưu.\n'
-      '[Chỉ: bảng kịch bản lưới] Lưới định mức 220 V; lưới 198 V và 242 V, tức ±10%; lưới có hài bậc 3, 5, 7 với 5%, 4%, 3%, THD áp 7,1%; và nghịch lưu.\n'
+      '[Chỉ: bảng kịch bản lưới] Lưới định mức 220 V; kịch bản 2 giữ 100% tải, chỉ cho lưới nhảy 220 → 242 → 198 V, tức ±10%; lưới có hài bậc 3, 5, 7 với 5%, 4%, 3%, THD áp 7,1%; và nghịch lưu.\n'
       '[Chỉ: mục Tiêu chí] Đánh giá sóng hài theo IEEE 1547: FFT 5 chu kỳ, tính theo dòng định mức 12,86 A. TDD dưới 5%; '
       'từng bậc dưới 11 không quá 4%, bậc 11 đến 17 không quá 2%, 17 đến 23 là 1,5%, 23 đến 35 là 0,6%, từ 35 trở lên 0,3%. '
       'Đáp ứng động: độ sụt, vọt của u_dc và thời gian về ±1%; thêm PF và góc lệch pha.')
@@ -612,20 +615,23 @@ notes(s20,
       'Chỉ có hài bậc 3 đáng kể, do gợn 100 Hz của u_dc qua bộ PI áp; các bậc khác gần 0, kể cả vùng cộng hưởng LCL.\n'
       '[Chỉ: bảng] 50% tải: PF 0,9988, lệch pha 1,78°, TDD 1,79%. 100% tải: PF 0,9989, THD 3,36%, TDD 3,38%. Cả hai đều đạt IEEE 1547.')
 
-# ---- Slide 21: luoi +-10% ----
+# ---- Slide 21: luoi +-10% (tai 100% co dinh, chi dien ap luoi thay doi 220 -> 242 -> 198 V) ----
 s21 = S[20]
-replace_pic(s21, 'sim4d_c_198_overview_noKD.png', os.path.join(SIM, 'sim9c_c_198_overview.png'), height=Inches(2.95))
-replace_pic(s21, 'sim4d_c_242_overview_noKD.png', os.path.join(SIM, 'sim9c_c_242_overview.png'), height=Inches(2.95))
+set_text(shape(s21, 'TextBox 3'), 'Kết quả – điện áp lưới thay đổi ±10% (220 → 242 → 198 V, 100% tải)')
+replace_pic(s21, 'sim4d_c_198_overview_noKD.png', os.path.join(SIM, 'sim9c_volt_overview.png'), height=Inches(2.95), left=Inches(0.9))
+replace_pic(s21, 'sim4d_c_242_overview_noKD.png', os.path.join(SIM, 'sim9c_volt_zoom.png'), height=Inches(2.95), left=Inches(6.75))
 r21 = table_by(s21, 'Bang luoi 10').findall(ANS + 'tr')
-cells(r21[1], [None, '400,0 V', '7,4 V', '14,4 A', '0,9992', '3,27%', '18,5 V / 127 ms', '19,0 V / 126 ms'])
-cells(r21[2], [None, '400,0 V', '7,3 V', '12,9 A', '0,9989', '3,38%', '17,1 V / 120 ms', '17,6 V / 119 ms'])
-cells(r21[3], [None, '400,0 V', '7,3 V', '11,8 A', '0,9987', '3,28%', '15,9 V / 114 ms', '16,3 V / 113 ms'])
-rep_m(s21, [('3,39%', '3,27%'), ('3,31%', '3,28%')])
+cells(r21[0], [None, None, None, None, None, None, 'Bước áp', 'Lệch áp DC / về ±1%'])
+cells(r21[1], ['220 V (đến 0,5 s)', '400,3 V', '8,0 V', '12,9 A', '0,9989', '3,34%', '—', '—'])
+cells(r21[2], ['242 V (+10%)', '400,0 V', '7,3 V', '11,8 A', '0,9987', '3,28%', '220 → 242 V', '+4,2 V / 14 ms'])
+cells(r21[3], ['198 V (−10%)', '400,0 V', '7,3 V', '14,4 A', '0,9992', '3,26%', '242 → 198 V', '−7,7 V / 79 ms'])
+rep_m(s21, [('PF ≥ 0,9987; TDD 3,39% (198 V) và 3,31% (242 V) < 5%',
+             'PF ≥ 0,9987; TDD 3,26–3,34% < 5%; khi nhảy áp, áp DC lệch ≤ 7,7 V (1,9%), về ±1% sau ≤ 79 ms')])
 notes(s21,
-      '[Chỉ: cụm đồ thị trái – lưới 198 V, cụm phải – lưới 242 V] Cùng kịch bản khởi động và nhảy tải như lưới 220 V. u_dc bám 400 V, dòng lưới hình sin, I_m* thay đổi theo tải.\n'
-      '[Chỉ: cột Biên độ i_s] Biên độ dòng tự thay đổi theo Î_s = 2P/E: 14,4 A ở 198 V, 12,9 A ở 220 V, 11,8 A ở 242 V.\n'
-      '[Chỉ: cột PF, TDD] PF 0,9992, 0,9989 và 0,9987; TDD 3,27%, 3,38% và 3,28%, đều dưới 5%.\n'
-      '[Chỉ: hai cột cuối] Lưới thấp thì sụt và vọt lớn hơn: 198 V sụt 18,5 V, về sau 127 ms; 242 V sụt 15,9 V, về sau 114 ms.')
+      '[Chỉ: đồ thị trái] Tải giữ 100%, chỉ điện áp lưới thay đổi: 220 V, lên 242 V tại 0,5 s, xuống 198 V tại 0,9 s. u_dc vẫn bám 400 V; I_m* tự giảm khi lưới tăng và tăng khi lưới giảm.\n'
+      '[Chỉ: đồ thị phải] Dòng i_s bám i_s* sau khoảng một chu kỳ, luôn đồng pha với e_n.\n'
+      '[Chỉ: bảng] Biên độ dòng theo Î_s = 2P/E: 12,9 A ở 220 V, 11,8 A ở 242 V, 14,4 A ở 198 V. PF ≥ 0,9987; TDD 3,26–3,34%. '
+      'Khi nhảy áp, u_dc lệch 4,2 V và 7,7 V, về ±1% sau 14 ms và 79 ms.')
 
 # ---- Slide 22: luoi co hai - hieu qua khu hai ----
 s22 = S[21]
@@ -698,7 +704,7 @@ s24 = S[22]
 tb24 = table_by(s24, 'Bang tong ket'); r24 = tb24.findall(ANS + 'tr')
 cells(r24[1], [None, '400,0 V; gợn 7,3 V pp (1,8%)', None])
 cells(r24[3], [None, 'THD 3,36%; TDD 3,38%; từng bậc đạt IEEE 1547', None])
-rep_m(s24, [('3,31–3,39%', '3,27–3,38%')])
+rep_m(s24, [('3,31–3,39%', '3,26–3,34%; lệch ≤ 7,7 V'), ('Điện áp lưới 220 V ± 10%', 'Lưới ±10% (220 → 242 → 198 V)')])
 cells(r24[6], ['Lưới méo (THD áp 7,1%)', 'Khử hài 3, 5, 7: TDD 3,37%; H5/H7 ≤ 0,66%', 'Đạt'])
 copy_fill(r24[1].findall(ANS + 'tc')[2], r24[6].findall(ANS + 'tc')[2])
 r24n = add_row_after(tb24, r24[6])
@@ -714,7 +720,7 @@ math_box(s24, 0.47, 5.45, 12.4, 1.2, [
 ])
 notes(s24,
       '[Chỉ: bảng, đọc từng dòng] V_dc ổn định 400,0 V, gợn 7,3 V, tức 1,8%. PF 0,9989, lệch pha 1,8°. THD 3,36%, TDD 3,38%, từng bậc trong giới hạn IEEE 1547. '
-      'Nhảy tải 50 ↔ 100%: sụt 17,1 V, vọt 17,6 V, về ±1% sau 0,12 s. Lưới 220 V ± 10%: V_dc 400 V, PF ≥ 0,9987, TDD 3,27–3,38%.\n'
+      'Nhảy tải 50 ↔ 100%: sụt 17,1 V, vọt 17,6 V, về ±1% sau 0,12 s. Lưới nhảy 220 → 242 → 198 V: V_dc 400 V, PF ≥ 0,9987, TDD 3,26–3,34%, u_dc lệch tối đa 7,7 V.\n'
       'Lưới méo: nhờ khử hài 3, 5, 7, TDD 3,37%, đạt. Nghịch lưu: trả 1988 W về lưới, PF −0,999, TDD 3,23%, đạt.\n'
       '[Chỉ: hai dòng dưới bảng] Hạn chế còn lại là hài bậc 3 khoảng 3,2% do gợn 100 Hz của u_dc, nằm sẵn trong dòng đặt nên bộ khử hài không loại được; '
       'và vọt áp 14,6% khi đảo chiều công suất.')
@@ -1055,7 +1061,7 @@ cell_paras(r40[2], 1, [
 ])
 cell_paras(r40[3], 1, [
     [m(Sub('V', 'dc'), **C15), t(' = 400 V; PF = 0,999; TDD 3,38% < 5%, từng bậc đạt IEEE 1547', **C15)],
-    [t('Nhảy tải 50 ↔ 100%: lệch 17,1 / 17,6 V (< 5%), hồi phục 0,12 s; lưới ±10%: TDD ≤ 3,38%', **C15)],
+    [t('Nhảy tải 50 ↔ 100%: lệch 17,1 / 17,6 V (< 5%), hồi phục 0,12 s; lưới ±10%: TDD ≤ 3,34%', **C15)],
     [t('Lưới méo (THD áp 7,1%): TDD 3,37% nhờ khử hài; nghịch lưu: P = −1988 W, PF = −0,999; tần số ±1%: TDD ≤ 3,48%', **C15)],
 ])
 cell_paras(r40[4], 1, [

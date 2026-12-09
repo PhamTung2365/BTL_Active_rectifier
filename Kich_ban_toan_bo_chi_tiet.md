@@ -141,7 +141,7 @@
 👉 Bảng trên.
 🗣 "Trước 0,6 s hệ xác lập ở 50% tải. Tại 0,6 s tải tăng lên 100%, tức 2 kW; tại 1,0 s giảm lại 50%. Kịch bản 4 thêm theo yêu cầu của thầy: tại 1,3 s dòng tải đổi dấu từ 2,5 A sang −5 A, phía DC trả 2 kW về lưới, bộ biến đổi chuyển sang nghịch lưu."
 👉 Bảng kịch bản lưới.
-🗣 "Lưới định mức 220 V; lưới 198 V và 242 V, tức ±10%; lưới có hài bậc 3, 5, 7 với 5%, 4%, 3%, THD áp 7,1%; nghịch lưu; và kịch bản 5: tần số lưới lệch ±1% ở đầy tải."
+🗣 "Lưới định mức 220 V; kịch bản 2 giữ 100% tải, chỉ cho lưới nhảy 220 → 242 → 198 V, tức ±10%; lưới có hài bậc 3, 5, 7 với 5%, 4%, 3%, THD áp 7,1%; nghịch lưu; và kịch bản 5: tần số lưới lệch ±1% ở đầy tải."
 👉 Mục Tiêu chí.
 🗣 "Đánh giá sóng hài theo IEEE 1547: FFT 5 chu kỳ, tính theo dòng định mức 12,86 A. TDD dưới 5%; từng bậc dưới 11 không quá 4%, bậc 11 đến 17 không quá 2%, 17 đến 23 là 1,5%, 23 đến 35 là 0,6%, từ 35 trở lên 0,3%. Đáp ứng động: độ sụt, vọt của u_dc và thời gian về ±1%; thêm PF và góc lệch pha."
 
@@ -177,15 +177,15 @@
 👉 Bảng.
 🗣 "50% tải: PF 0,9988, lệch pha 1,78°, TDD 1,79%. 100% tải: PF 0,9989, THD 3,36%, TDD 3,38%. Cả hai đều đạt IEEE 1547."
 
-**Slide 20 – Kết quả – điện áp lưới thay đổi ±10% (198 V / 242 V)**
-👉 Cụm đồ thị trái – lưới 198 V, cụm phải – lưới 242 V.
-🗣 "Cùng kịch bản khởi động và nhảy tải như lưới 220 V. u_dc bám 400 V, dòng lưới hình sin, I_m* thay đổi theo tải."
-👉 Cột Biên độ i_s.
-🗣 "Biên độ dòng tự thay đổi theo Î_s = 2P/E: 14,4 A ở 198 V, 12,9 A ở 220 V, 11,8 A ở 242 V."
-👉 Cột PF, TDD.
-🗣 "PF 0,9992, 0,9989 và 0,9987; TDD 3,27%, 3,38% và 3,28%, đều dưới 5%."
+**Slide 20 – Kết quả – điện áp lưới thay đổi ±10% (220 → 242 → 198 V, 100% tải)**
+👉 Đồ thị trái.
+🗣 "Tải giữ 100%, chỉ điện áp lưới thay đổi: 220 V, lên 242 V tại 0,5 s, xuống 198 V tại 0,9 s. u_dc vẫn bám 400 V; I_m* tự giảm khi lưới tăng và tăng khi lưới giảm."
+👉 Đồ thị phải.
+🗣 "Dòng i_s bám i_s* sau khoảng một chu kỳ, luôn đồng pha với e_n."
+👉 Cột Biên độ i_s, PF, TDD.
+🗣 "Biên độ dòng theo Î_s = 2P/E: 12,9 A ở 220 V, 11,8 A ở 242 V, 14,4 A ở 198 V. PF 0,9989, 0,9987 và 0,9992; TDD 3,34%, 3,28% và 3,26%, đều dưới 5%."
 👉 Hai cột cuối.
-🗣 "Lưới thấp thì sụt và vọt lớn hơn: 198 V sụt 18,5 V, về sau 127 ms; 242 V sụt 15,9 V, về sau 114 ms."
+🗣 "Lên 242 V, u_dc vọt 4,2 V, về ±1% sau 14 ms; xuống 198 V, u_dc sụt 7,7 V, tức 1,9%, về ±1% sau 79 ms."
 
 **Slide 21 – Kết quả – tần số lưới thay đổi ±1% (50 → 50,5 → 49,5 Hz)**
 👉 Đồ thị tần số dưới cùng bên trái.
@@ -213,7 +213,7 @@
 
 **Slide 24 – Tổng kết Phần 4 – đối chiếu yêu cầu thiết kế**
 👉 Bảng, đọc từng dòng.
-🗣 "V_dc ổn định 400,0 V, gợn 7,3 V, tức 1,8%. PF 0,9989, lệch pha 1,8°. THD 3,36%, TDD 3,38%, từng bậc trong giới hạn IEEE 1547. Nhảy tải 50 ↔ 100%: sụt 17,1 V, vọt 17,6 V, về ±1% sau 0,12 s. Lưới 220 V ± 10%: V_dc 400 V, PF ≥ 0,9987, TDD 3,27–3,38%. Lưới méo: nhờ khử hài 3, 5, 7, TDD 3,37%, đạt. Nghịch lưu: trả 1988 W về lưới, PF −0,999, TDD 3,23%, đạt. Tần số lưới ±1%: PLL bám sau khoảng 40 ms, PF ≥ 0,998, TDD ≤ 3,48%, đạt."
+🗣 "V_dc ổn định 400,0 V, gợn 7,3 V, tức 1,8%. PF 0,9989, lệch pha 1,8°. THD 3,36%, TDD 3,38%, từng bậc trong giới hạn IEEE 1547. Nhảy tải 50 ↔ 100%: sụt 17,1 V, vọt 17,6 V, về ±1% sau 0,12 s. Lưới nhảy 220 → 242 → 198 V: V_dc 400 V, PF ≥ 0,9987, TDD 3,26–3,34%, u_dc lệch tối đa 7,7 V. Lưới méo: nhờ khử hài 3, 5, 7, TDD 3,37%, đạt. Nghịch lưu: trả 1988 W về lưới, PF −0,999, TDD 3,23%, đạt. Tần số lưới ±1%: PLL bám sau khoảng 40 ms, PF ≥ 0,998, TDD ≤ 3,48%, đạt."
 👉 Hai dòng dưới bảng.
 🗣 "Hạn chế còn lại là hài bậc 3 khoảng 3,2% do gợn 100 Hz của u_dc, nằm sẵn trong dòng đặt nên bộ khử hài không loại được; và vọt áp 14,6% khi đảo chiều công suất."
 

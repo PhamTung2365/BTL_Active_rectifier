@@ -8,10 +8,10 @@
 | 1. Bài toán thiết kế | 3–4 | 0:50 |
 | 2. Mô hình hóa | 5–6 | 0:45 |
 | 3. Cấu trúc điều khiển, tổng hợp bộ điều chỉnh | 7–13 | 2:00 |
-| 4. Mô phỏng, kiểm chứng | 14–24 | 3:04 |
+| 4. Mô phỏng, kiểm chứng | 14–24 | 3:11 |
 | 5. Thiết kế điều khiển số | 25–38 | 2:47 |
 | 6. Kết luận | 39 | 0:25 |
-| **Tổng** | | **≈ 10:05** |
+| **Tổng** | | **≈ 10:12** |
 
 **Số liệu cần nhớ (v9: lọc LCL, PR + khử hài, vòng áp số Tv = 1 ms):**
 
@@ -100,7 +100,7 @@
 
 **Slide 16 – Kịch bản và tiêu chí** ⭐
 👉 Bảng kịch bản; mục tiêu chí.
-🗣 "Nhảy tải tại 0,6 s và 1,0 s; tại 1,3 s đảo chiều sang nghịch lưu theo yêu cầu của thầy. Lưới 220 V, ±10%, lưới méo THD 7,1% và tần số lưới ±1%. Sóng hài đánh giá theo IEEE 1547: TDD < 5% và giới hạn từng bậc."
+🗣 "Nhảy tải tại 0,6 s và 1,0 s; tại 1,3 s đảo chiều sang nghịch lưu theo yêu cầu của thầy. Lưới 220 V; ở đầy tải cho lưới nhảy ±10% và tần số ±1%; thêm lưới méo THD 7,1%. Sóng hài đánh giá theo IEEE 1547: TDD < 5% và giới hạn từng bậc."
 
 **Slide 17 – Toàn cảnh**
 👉 Bốn đồ thị từ trên xuống.
@@ -114,7 +114,7 @@
 🗣 "Dòng sin, PF 0,9989, TDD 3,38%; chỉ có hài bậc 3 do gợn 100 Hz, mọi bậc dưới giới hạn IEEE 1547."
 
 **Slide 20 – Lưới ±10%**
-🗣 "Lưới 198 V và 242 V vẫn giữ 400 V, PF ≥ 0,9987, TDD dưới 3,4%."
+🗣 "Tải 100%, lưới nhảy 220 → 242 → 198 V: u_dc lệch tối đa 7,7 V, vẫn giữ 400 V, PF ≥ 0,9987, TDD dưới 3,4%."
 
 **Slide 21 – Tần số lưới ±1%**
 🗣 "Tần số lưới nhảy 50 → 50,5 → 49,5 Hz ở đầy tải: PLL bám sau khoảng 40 ms, dòng vẫn sin, PF ≥ 0,998, TDD ≤ 3,48%."
