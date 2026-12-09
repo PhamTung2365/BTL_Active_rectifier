@@ -1253,5 +1253,11 @@ assert sorted(_notes15) == list(range(1, 41)), sorted(_notes15)
 for _n, _ls in _notes15.items():
     notes(_all[_n - 1], '\n'.join(_ls))
 
+# ======================= Hinh draw.io co bo loc LCL (slide 3, 4, 5, 7, 27) =======================
+import sys as _sys
+_sys.path.insert(0, os.path.join(ROOT, 'design', 'drawio'))
+from update_pptx_lcl import apply_lcl
+apply_lcl(prs)
+
 prs.save(DST)
 print('Da luu', DST)
