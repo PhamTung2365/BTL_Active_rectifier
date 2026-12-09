@@ -18,7 +18,7 @@ JOBS = [
     (4, 'Picture 90', 'Bo_loc_LCL.png', 'w'),
     (5, 'Picture 7', 'Mach_luc_LCL.png', 'w'),
     (7, 'Picture 68', 'Cau_truc_dieu_khien_LCL.png', ('fit', Inches(12.3), Inches(5.5))),
-    (26, 'fig5_dsp_structure.png', 'Cau_truc_dieu_khien_so_LCL.png', 'w'),
+    (27, 'fig5_dsp_structure.png', 'Cau_truc_dieu_khien_so_LCL.png', 'w'),
 ]
 slides = list(prs.slides)
 for n, name, png, mode in JOBS:

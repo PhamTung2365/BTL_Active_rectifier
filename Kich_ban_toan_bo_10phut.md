@@ -1,6 +1,6 @@
 # Kịch bản thuyết trình toàn bộ – bản 10 phút (v7, theo góp ý của giảng viên)
 
-*Theo file **Active Rectifier_v7.pptx**, **46 slide**: slide 1–39 trình bày, slide 40–45 là tài liệu tham khảo và phụ lục, slide 46 cảm ơn. Mỗi slide: **👉** = chỉ vào đâu; **🗣** = lời nói, 1–3 câu. Ghi chú slide trong pptx là bản 15 phút (`Kich_ban_toan_bo_15phut.md`); bản đầy đủ từng ý nằm trong `Kich_ban_toan_bo_chi_tiet.md`. ⭐ = slide quan trọng, giữ lại khi bị giục; phần *(có thể bỏ)* thì lướt qua.*
+*Theo file **Active Rectifier_v7.pptx**, **47 slide**: slide 1–40 trình bày, slide 41–46 là tài liệu tham khảo và phụ lục, slide 47 cảm ơn. Mỗi slide: **👉** = chỉ vào đâu; **🗣** = lời nói, 1–3 câu. Ghi chú slide trong pptx là bản 15 phút (`Kich_ban_toan_bo_15phut.md`); bản đầy đủ từng ý nằm trong `Kich_ban_toan_bo_chi_tiet.md`. ⭐ = slide quan trọng, giữ lại khi bị giục; phần *(có thể bỏ)* thì lướt qua.*
 
 | Phần | Slide | Thời gian |
 |---|---|---|
@@ -8,10 +8,10 @@
 | 1. Bài toán thiết kế | 3–4 | 0:50 |
 | 2. Mô hình hóa | 5–6 | 0:45 |
 | 3. Cấu trúc điều khiển, tổng hợp bộ điều chỉnh | 7–13 | 2:00 |
-| 4. Mô phỏng, kiểm chứng | 14–24 | 3:11 |
-| 5. Thiết kế điều khiển số | 25–38 | 2:47 |
-| 6. Kết luận | 39 | 0:25 |
-| **Tổng** | | **≈ 10:12** |
+| 4. Mô phỏng, kiểm chứng | 14–25 | 3:17 |
+| 5. Thiết kế điều khiển số | 26–39 | 2:47 |
+| 6. Kết luận | 40 | 0:25 |
+| **Tổng** | | **≈ 10:18** |
 
 **Số liệu cần nhớ (v9: lọc LCL, PR + khử hài, vòng áp số Tv = 1 ms):**
 
@@ -113,69 +113,72 @@
 👉 Phổ hài với đường giới hạn đỏ.
 🗣 "Dòng sin, PF 0,9989, TDD 3,38%; chỉ có hài bậc 3 do gợn 100 Hz, mọi bậc dưới giới hạn IEEE 1547."
 
-**Slide 20 – Lưới ±10%**
-🗣 "Tải 100%, lưới nhảy 220 → 242 → 198 V: u_dc lệch tối đa 7,7 V, vẫn giữ 400 V, PF ≥ 0,9987, TDD dưới 3,4%."
+**Slide 20 – Lưới ±10%: đồ thị**
+🗣 "Tải 100%, lưới nhảy 220 → 242 → 198 V: u_dc lệch tối đa 7,7 V rồi về 400 V, dòng vẫn sin, đồng pha."
 
-**Slide 21 – Tần số lưới ±1%**
+**Slide 21 – Lưới ±10%: số liệu**
+🗣 "Cả ba mức điện áp: PF ≥ 0,9987, TDD dưới 3,4%."
+
+**Slide 22 – Tần số lưới ±1%**
 🗣 "Tần số lưới nhảy 50 → 50,5 → 49,5 Hz ở đầy tải: PLL bám sau khoảng 40 ms, dòng vẫn sin, PF ≥ 0,998, TDD ≤ 3,48%."
 
-**Slide 22 – Lưới méo, hiệu quả khử hài** ⭐
-👉 Phổ trục log: cột xanh, rồi cột cam.
-🗣 "Chỉ dùng PR thì hài áp lưới truyền sang dòng, TDD 30,95%, vì vòng dòng chỉ cắt 500 Hz. Thêm khử hài 3, 5, 7: TDD còn 3,37%, đạt IEEE 1547."
+**Slide 23 – Lưới méo, hiệu quả khử hài** ⭐
+👉 Phổ hài bên phải: xanh lá 50% tải, xanh lam 100% tải.
+🗣 "Lưới méo 7,1%: nhờ khử hài 3, 5, 7 đi kèm PR, bậc 5 và 7 dưới 0,7%, TDD 3,37%, đạt IEEE 1547."
 
-**Slide 23 – Nghịch lưu** ⭐
+**Slide 24 – Nghịch lưu** ⭐
 👉 Đồ thị trên cùng, rồi hai đồ thị dưới.
 🗣 "Tại 1,3 s dòng tải đổi dấu: u_dc vọt 58,2 V, về ±1% sau 217 ms. Sau đó i_s ngược pha e_n: trả 1988 W về lưới, PF −0,999, TDD 3,23%. Cùng cấu trúc, bộ biến đổi làm việc hai chiều."
 
-**Slide 24 – Tổng kết Phần 4**
+**Slide 25 – Tổng kết Phần 4**
 🗣 "Mọi yêu cầu đều đạt. Hạn chế còn lại là hài bậc 3 khoảng 3,2% do gợn u_dc, và vọt áp 14,6% khi đảo chiều."
 
 ---
 
 ## 5. Thiết kế điều khiển số (3:00)
 
-**Slide 25 – Chọn vi điều khiển**
+**Slide 26 – Chọn vi điều khiển**
 🗣 "Nhóm chọn TMS320F28379D: FPU float32, ADC 12 bit đồng bộ với ePWM, đủ tính trong 50 µs."
 
-**Slide 26 – Cấu trúc điều khiển số** ⭐
+**Slide 27 – Cấu trúc điều khiển số** ⭐
 👉 Khung DSP, ba ký hiệu ADC, khối ePWM, khung xanh lá.
 🗣 "Theo góp ý của thầy, sơ đồ cấu trúc ở slide 7 được ghép với cầu H. Dòng i_s đo phía lưới, trước L_g. Ba kênh đo qua ADC 12 bit, mã 0–4095, kích tại CTR = 0. ePWM 20 kHz, TBPRD = 2500. Có hai chu kỳ trích mẫu: ngắt ADC mỗi Ts = 50 µs cho PLL và vòng dòng, vòng áp mỗi Tv = 1 ms."
 
-**Slide 27 – Giản đồ thời gian** ⭐
+**Slide 28 – Giản đồ thời gian** ⭐
 👉 Mũi tên đỏ, khoảng T_d.
 🗣 "Lấy mẫu ở đáy bộ đếm nên không dính gợn; giá trị so sánh có hiệu lực ở chu kỳ sau, nên trễ Td = 1,5Ts = 75 µs, đúng trễ đã dùng khi thiết kế PR."
 
-**Slide 28 – Mạch đo, chuẩn hóa** *(có thể bỏ)*
+**Slide 29 – Mạch đo, chuẩn hóa** *(có thể bỏ)*
 🗣 "Giá trị cơ sở 20 A, 450 V, 500 V; một bước lượng tử dòng chỉ 0,08% định mức."
 
-**Slide 29 – Tustin**
+**Slide 30 – Tustin**
 👉 Bảng fs/f.
 🗣 "Mọi khâu dùng Tustin vì giữ ổn định và giữ độ tắt dần của khâu cộng hưởng. Tỉ số fs/f nhỏ nhất là 40, lớn hơn 10."
 
-**Slide 30 – PI áp số**
+**Slide 31 – PI áp số**
 🗣 "PI dạng gia số với Tv = 1 ms; vòng áp cắt 6,85 Hz nên lấy mẫu 1 kHz vẫn đủ. Hệ số chuẩn hóa 5,654 và 0,1131."
 
-**Slide 31 – PR số**
+**Slide 32 – PR số**
 🗣 "PR và ba khâu khử hài thành các biquad. Đỉnh cộng hưởng chỉ dời 0,001 Hz ở 50 Hz và 0,35 Hz ở 350 Hz, trong dải ±0,5 Hz, nên không cần hiệu chỉnh."
 
-**Slide 32, 33 – SOGI-PLL số, bảng hệ số** *(có thể bỏ)*
+**Slide 33, 34 – SOGI-PLL số, bảng hệ số** *(có thể bỏ)*
 🗣 "SOGI và PLL cũng rời rạc Tustin; bảng hệ số đã chuẩn hóa sẵn để nạp vào chương trình."
 
-**Slide 34 – Ổn định bản số** ⭐
+**Slide 35 – Ổn định bản số** ⭐
 👉 Bảng.
 🗣 "Vòng dòng số với LCL: 547 Hz, PM 48,1°, gần như trùng liên tục 48,0°; cực kín lớn nhất 0,996 < 1. Vòng áp Tv = 1 ms: PM 63,7°."
 
-**Slide 35 – Mô hình số** *(có thể bỏ)*
+**Slide 36 – Mô hình số** *(có thể bỏ)*
 🗣 "Mô hình số có hai khối kích theo chu kỳ: ngắt dòng mỗi 50 µs và vòng áp mỗi 1 ms, có ADC 12 bit và thanh ghi nạp chậm một chu kỳ."
 
-**Slide 36 – Chất lượng dòng: số và liên tục** ⭐
+**Slide 37 – Chất lượng dòng: số và liên tục** ⭐
 👉 Hai phổ hài.
 🗣 "TDD số so với liên tục: 3,33/3,38% ở lưới 220 V và 3,58/3,37% ở lưới méo; mọi bậc dưới giới hạn IEEE 1547."
 
-**Slide 37 – Đáp ứng động**
+**Slide 38 – Đáp ứng động**
 🗣 "Đường số đè lên đường liên tục: sụt 17,2 V, về ±1% sau 119 ms; nghịch lưu vọt 58,4 V, về sau 214 ms."
 
-**Slide 38 – Khởi động không giật** ⭐
+**Slide 39 – Khởi động không giật** ⭐
 👉 Đồ thị trên, rồi đồ thị dưới.
 🗣 "Nếu PR bắt đầu từ 0 thì lúc cho phép PWM dòng vọt 37,3 A. Nhóm nạp trước trạng thái PR bằng −e_n lấy từ SOGI, dòng lớn nhất còn 11,4 A."
 
@@ -183,13 +186,13 @@
 
 ## 6. Kết luận (0:25)
 
-**Slide 39 – Kết quả và hướng phát triển**
+**Slide 40 – Kết quả và hướng phát triển**
 🗣 "Tóm lại: PR 500 Hz có khử hài, PI áp 6,85 Hz, mô phỏng với LCL đạt mọi yêu cầu và IEEE 1547, làm việc được cả nghịch lưu; bản số với hai chu kỳ trích mẫu trùng bản liên tục. Hướng phát triển: lọc Notch 100 Hz, xét thời gian chết và kiểm chứng trên DSP thật."
 
-**Slide 40–45 – Tài liệu tham khảo, phụ lục**
+**Slide 41–46 – Tài liệu tham khảo, phụ lục**
 🗣 "Các slide sau là tài liệu tham khảo và phụ lục A, B, C, E, F, G; em xin phép trình bày khi thầy cần."
 
-**Slide 46 – Thank you**
+**Slide 47 – Thank you**
 🗣 "Em xin cảm ơn thầy đã lắng nghe, mong nhận được góp ý của thầy."
 
 ---
@@ -199,4 +202,4 @@
 - **Vì sao không bỏ trễ và dùng PR lý tưởng?** Nhóm đã thử: thiết kế có tính trễ 1,5Ts vẫn đúng khi số hóa (PM số 48,1° so với 48,0°), nên giữ nguyên.
 - **Vì sao vòng áp lấy mẫu 1 ms?** Vòng áp cắt 6,85 Hz, fv/fc ≈ 146 ≫ 10; PM chỉ giảm từ 64,9° xuống 63,7°, và giảm tải cho ngắt.
 - **Hài bậc 3 còn 3,2%?** Do gợn 100 Hz của u_dc qua K_p, nằm sẵn trong dòng đặt; khử hài trong vòng dòng không loại được. Có thể thêm lọc Notch 100 Hz (phụ lục B, C).
-- **Chi tiết tính LCL?** Phụ lục F, G (slide 44, 45).
+- **Chi tiết tính LCL?** Phụ lục F, G (slide 45, 46).

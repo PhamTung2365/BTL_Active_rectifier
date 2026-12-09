@@ -1,6 +1,6 @@
 # Kịch bản nói Phần 5 – bản ngắn (tổng duyệt, v7)
 
-*Slide v7, slide 25–38. Khoảng 5–6 phút: mỗi slide 1–2 câu, nói ý chính rồi chuyển. ⭐ = slide quan trọng.*
+*Slide v7, slide 26–39. Khoảng 5–6 phút: mỗi slide 1–2 câu, nói ý chính rồi chuyển. ⭐ = slide quan trọng.*
 
 | Slide | Nói gì |
 |---|---|
@@ -22,11 +22,11 @@
 ## Những thay đổi theo góp ý của thầy (nói ngắn nếu thầy hỏi)
 - **Lọc LCL:** L_i = 1 mH, C_f = 3,3 µF + R_d = 3,3 Ω, L_g = 0,5 mH theo Filter Design; thiết kế điều khiển trên mô hình L = 1,5 mH, mô phỏng với LCL đầy đủ.
 - **PR mới:** f_c = 500 Hz ≈ f_res/10 (trước là 1 kHz), thêm khử hài bậc 3, 5, 7 với K_ir/k; lưới méo TDD giảm từ 30,95% (chỉ PR) xuống 3,37%.
-- **Cấu trúc số vẽ lại** (slide 26) với ngoại vi và hai chu kỳ trích mẫu; **mô phỏng số theo từng chu kỳ** Ts / Tv.
+- **Cấu trúc số vẽ lại** (slide 27) với ngoại vi và hai chu kỳ trích mẫu; **mô phỏng số theo từng chu kỳ** Ts / Tv.
 - **Vòng dòng không tuyến tính hóa**, không dùng dấu ngã (slide 6).
 - **Đánh giá theo IEEE 1547**: TDD và giới hạn từng bậc.
 - **Rút gọn thông số**: gộp thành một bảng (slide 4), chi tiết ở phụ lục F, G.
-- **Thêm kịch bản nghịch lưu**: trả 1988 W về lưới, PF −0,999 (slide 23, 37).
+- **Thêm kịch bản nghịch lưu**: trả 1988 W về lưới, PF −0,999 (slide 24, 38).
 
 ## Xin ý kiến thầy
 1. Thiết kế vòng dòng trên mô hình L rồi kiểm tra với LCL (PM 60° → 48°) như vậy đã đúng ý thầy chưa?

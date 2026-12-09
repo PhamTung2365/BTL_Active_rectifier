@@ -616,10 +616,9 @@ notes(s20,
       '[Chỉ: bảng] 50% tải: PF 0,9988, lệch pha 1,78°, TDD 1,79%. 100% tải: PF 0,9989, THD 3,36%, TDD 3,38%. Cả hai đều đạt IEEE 1547.')
 
 # ---- Slide 21: luoi +-10% (tai 100% co dinh, chi dien ap luoi thay doi 220 -> 242 -> 198 V) ----
+# Tach 2 slide: (a) hinh lon + nhan xet ngan; (b) bang so lieu (chuyen bang + 2 dong ket luan sang slide moi)
 s21 = S[20]
 set_text(shape(s21, 'TextBox 3'), 'Kết quả – điện áp lưới thay đổi ±10% (220 → 242 → 198 V, 100% tải)')
-replace_pic(s21, 'sim4d_c_198_overview_noKD.png', os.path.join(SIM, 'sim9c_volt_overview.png'), height=Inches(2.95), left=Inches(0.9))
-replace_pic(s21, 'sim4d_c_242_overview_noKD.png', os.path.join(SIM, 'sim9c_volt_zoom.png'), height=Inches(2.95), left=Inches(6.75))
 r21 = table_by(s21, 'Bang luoi 10').findall(ANS + 'tr')
 cells(r21[0], [None, None, None, None, None, None, 'Bước áp', 'Lệch áp DC / về ±1%'])
 cells(r21[1], ['220 V (đến 0,5 s)', '400,3 V', '8,0 V', '12,9 A', '0,9989', '3,34%', '—', '—'])
@@ -627,6 +626,43 @@ cells(r21[2], ['242 V (+10%)', '400,0 V', '7,3 V', '11,8 A', '0,9987', '3,28%', 
 cells(r21[3], ['198 V (−10%)', '400,0 V', '7,3 V', '14,4 A', '0,9992', '3,26%', '242 → 198 V', '−7,7 V / 79 ms'])
 rep_m(s21, [('PF ≥ 0,9987; TDD 3,39% (198 V) và 3,31% (242 V) < 5%',
              'PF ≥ 0,9987; TDD 3,26–3,34% < 5%; khi nhảy áp, áp DC lệch ≤ 7,7 V (1,9%), về ±1% sau ≤ 79 ms')])
+s21b = new_slide_like(s21, list(prs.slides).index(s21) + 1, ['Title 1', 'Slide Number Placeholder 8', 'TextBox 3'])
+set_text(shape(s21b, 'TextBox 3'), 'Kết quả – điện áp lưới ±10%: số liệu xác lập và quá độ (100% tải)')
+from pptx.opc.constants import RELATIONSHIP_TYPE as _RT
+_RID = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}embed'
+for _nm in ('Bang luoi 10', 'TextBox 7'):
+    _e = next(e for e in s21.shapes._spTree if any(c.get('name') == _nm for c in e.iter(P_NS + 'cNvPr')))
+    for _b in _e.iter():
+        if _b.get(_RID):
+            _b.set(_RID, s21b.part.relate_to(s21.part.related_part(_b.get(_RID)), _RT.IMAGE))
+    s21.shapes._spTree.remove(_e); s21b.shapes._spTree.append(_e)
+rows_h(table_by(s21b, 'Bang luoi 10'), 0.6)
+move(s21b, 'Bang luoi 10', y=1.6)
+move(s21b, 'TextBox 7', y=4.25)
+math_box(s21b, 0.47, 5.05, 12.4, 1.75, [
+    [t('Nhận xét', **HB)],
+    blt(t('Ngay khi nhảy áp, ', **B16), m(Sup(Sub('I', 'm'), N('*')), **B16), t(' chưa đổi nên công suất lấy từ lưới ', **B16),
+        m([I('P'), N('='), I('E'), Sup(Sub('I', 'm'), N('*')), N('/2')], **B16),
+        t(' đổi theo E: +10% → thừa công suất, ', **B16), m(Sub('u', 'dc'), **B16), t(' vọt; −18% (242 → 198 V) → thiếu, ', **B16),
+        m(Sub('u', 'dc'), **B16), t(' sụt nhiều hơn', **B16)),
+    blt(t('PI áp chỉnh ', **B16), m(Sup(Sub('I', 'm'), N('*')), **B16), t(': 12,5 → 11,3 → 14,0 A (đỉnh 15,25 A < 20 A); ', **B16),
+        m([Abs(Sub('i', 's')), N('max')], **B16), t(' = 15,2 A khi lưới xuống 198 V', **B16)),
+])
+s21.shapes.add_picture(os.path.join(SIM, 'sim9c_volt_overview.png'), Inches(0.35), Inches(1.42), height=Inches(5.25))
+s21.shapes.add_picture(os.path.join(SIM, 'sim9c_volt_zoom.png'), Inches(7.6), Inches(1.42), width=Inches(5.4))
+for _nm in ('sim4d_c_198_overview_noKD.png', 'sim4d_c_242_overview_noKD.png'):
+    _o = shape(s21, _nm); _o._element.getparent().remove(_o._element)
+_T14 = dict(sz=1400)
+_b14 = lambda *parts: [t('• ', **_T14)] + list(parts)
+math_box(s21, 7.5, 4.45, 5.65, 2.45, [
+    [t('Tải giữ 100%; chỉ điện áp lưới thay đổi', sz=1500, bold=True)],
+    _b14(t('220 → 242 V: ', **_T14), m(Sub('u', 'dc'), **_T14), t(' vọt 4,2 V, về ±1% sau 14 ms', **_T14)),
+    _b14(t('242 → 198 V: ', **_T14), m(Sub('u', 'dc'), **_T14), t(' sụt 7,7 V (1,9%), về ±1% sau 79 ms', **_T14)),
+    _b14(m(Sup(Sub('I', 'm'), N('*')), **_T14), t(' tự chỉnh theo ', **_T14), m([Sub(Hat('I'), 's'), N('=2'), I('P'), N('/'), I('E')], **_T14),
+         t(': 12,9 → 11,8 → 14,4 A; ', **_T14), m(Sub('i', 's'), **_T14), t(' sin, đồng pha ', **_T14), m(Sub('e', 'n'), **_T14)),
+    [{'space_before': 4}, t('⇒ ', sz=1500, bold=True, color=RED), m(Sub('V', 'dc'), sz=1500, color=RED),
+     t(' giữ 400 V trên cả dải lưới ±10%', sz=1500, bold=True, color=RED)],
+])
 notes(s21,
       '[Chỉ: đồ thị trái] Tải giữ 100%, chỉ điện áp lưới thay đổi: 220 V, lên 242 V tại 0,5 s, xuống 198 V tại 0,9 s. u_dc vẫn bám 400 V; I_m* tự giảm khi lưới tăng và tăng khi lưới giảm.\n'
       '[Chỉ: đồ thị phải] Dòng i_s bám i_s* sau khoảng một chu kỳ, luôn đồng pha với e_n.\n'
@@ -644,11 +680,11 @@ cells(r22[2], [None, '0,9970', '1,60°', '3,37%', '3,19 / 0,47 / 0,66', 'Đạt'
 copy_fill(r22[1].findall(ANS + 'tc')[5], r22[2].findall(ANS + 'tc')[5])
 drop_ac(s22, 'TextBox 7')
 math_box(s22, 0.9, 6.22, 11.6, 0.6, [
-    blt(t('Chỉ PR: TDD = 30,95% (hài áp lưới truyền sang dòng); thêm khử hài 3, 5, 7 (', **B16),
-        m([Sub('K', KIRK), N('='), Sub('K', 'ir'), N('/'), I('k')], **B16), t('): TDD = 3,37%, đạt', **B16))])
+    blt(t('PR + khử hài 3, 5, 7 (', **B16), m([Sub('K', KIRK), N('='), Sub('K', 'ir'), N('/'), I('k')], **B16),
+        t('): H5, H7 < 0,7%; TDD = 3,37%; mọi bậc dưới giới hạn IEEE 1547', **B16))])
 notes(s22,
       '[Chỉ: đồ thị trái] Lưới méo, THD áp 7,1%: e_n/20 màu đỏ bị méo, nhưng dòng i_s vẫn gần sin và đồng pha.\n'
-      '[Chỉ: phổ hài bên phải, trục log] Cột xanh là khi chỉ dùng PR: hài bậc 3, 5, 7 của áp lưới truyền sang dòng, khoảng 16 đến 20% mỗi bậc, TDD 30,95%. '
+      '[Chỉ: phổ hài bên phải] Cột xanh là khi chỉ dùng PR: hài bậc 3, 5, 7 của áp lưới truyền sang dòng, khoảng 16 đến 20% mỗi bậc, TDD 30,95%. '
       'Lý do: với lọc LCL, tần số cắt vòng dòng chỉ 500 Hz nên khuếch đại ở 150–350 Hz không đủ lớn. '
       'Cột cam là khi thêm ba khâu khử hài bậc 3, 5, 7 với K_ir/k: bậc 5 và 7 giảm xuống dưới 1%, chỉ còn bậc 3 khoảng 3,2% do gợn u_dc.\n'
       '[Chỉ: bảng] Với bộ khử hài: 50% tải TDD 2,05%, 100% tải TDD 3,37%, H3/H5/H7 = 3,19/0,47/0,66%. Cả hai mức tải đều đạt IEEE 1547.')
@@ -680,7 +716,7 @@ notes(s23,
       'Kết luận: cùng một cấu trúc điều khiển, bộ biến đổi làm việc được hai chiều.')
 
 # ---- Slide moi sau luoi +-10%: tan so luoi thay doi +-1% ----
-pos = list(prs.slides).index(s21) + 1
+pos = list(prs.slides).index(s21b) + 1
 sF = new_slide_like(s22, pos, ['Title 1', 'Slide Number Placeholder 8', 'TextBox 3'])
 T15 = dict(sz=1500)
 b15 = lambda *parts: [t('• ', **T15)] + list(parts)
@@ -1190,7 +1226,7 @@ _lst = prs.slides._sldIdLst
 _el = _lst[list(prs.slides).index(s38)]
 prs.part.drop_rel(_el.rId); _lst.remove(_el)
 
-# ======================= Notes slide 1-39 theo kich ban 15 phut =======================
+# ======================= Notes slide 1-40 theo kich ban 15 phut =======================
 # Nguon: Kich_ban_toan_bo_15phut.md. "👉 x" -> "[Chỉ: x]", "🗣 "..."" -> loi noi; slide phu luc giu notes day du.
 import re as _re
 K15 = os.path.join(ROOT, 'Kich_ban_toan_bo_15phut.md')
@@ -1213,7 +1249,7 @@ for _ln in open(K15, encoding='utf-8').read().splitlines():
         else:
             _notes15[_cur].append(_s)
 _all = list(prs.slides)
-assert sorted(_notes15) == list(range(1, 40)), sorted(_notes15)
+assert sorted(_notes15) == list(range(1, 41)), sorted(_notes15)
 for _n, _ls in _notes15.items():
     notes(_all[_n - 1], '\n'.join(_ls))
 
