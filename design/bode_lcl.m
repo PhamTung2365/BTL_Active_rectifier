@@ -28,8 +28,9 @@ end
 
 blue = [0 0.447 0.741]; red = [0.85 0.325 0.098];
 f = figure('Visible', 'off', 'Color', 'w', 'Position', [0 0 820 640]);
-bode_draw(f, {frdL, frdLCL}, w, {'Thiết kế: PR · lọc L · trễ 1,5T_s', 'Kiểm tra: (PR + khử hài) · LCL · trễ 1,5T_s'}, ...
-  sprintf('Vòng dòng điện: f_c = %.0f Hz; PM = %.1f°; GM = %.1f dB (LCL + khử hài)', wc1/2/pi, pm1, 20*log10(gm1)), [blue; red], 17);
+% chi ve vong dong thuc te (PR + khu hai, LCL day du); duong PR . loc L (thiet ke) khong ve nua
+bode_draw(f, {frdLCL}, w, {'(PR + khử hài 3, 5, 7) · LCL · trễ 1,5T_s'}, ...
+  sprintf('Vòng dòng điện: f_c = %.0f Hz; PM = %.1f°; GM = %.1f dB', wc1/2/pi, pm1, 20*log10(gm1)), blue, 17);
 annotate_margins(f, wc1/2/pi, pm1, wg1/2/pi, 20*log10(gm1), 16);
 drawnow; exportgraphics(f, fullfile(fig, 'fig_current_loop_bode_lcl.png'), 'Resolution', 150); close(f);
 

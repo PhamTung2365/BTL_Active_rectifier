@@ -75,8 +75,8 @@
 🗣 "Phương pháp ω_c – PM có tính trễ: f_c = 500 Hz, khoảng f_res/10, PM = 60°, được K_pr = 4,49, K_ir = 710. Thêm khâu cộng hưởng bậc 3, 5, 7 với K_ir/k = 237, 142, 101."
 
 **Slide 10 – Kiểm tra vòng dòng** ⭐
-👉 Đường xanh, rồi đường cam.
-🗣 "Đường xanh là thiết kế với lọc L: 500 Hz, PM 60°. Đường cam là thực tế với LCL và khử hài: 548 Hz, PM 48°, GM 11,9 dB; cộng hưởng LCL đã được R_d dập, hệ ổn định."
+👉 Đường Bode.
+🗣 "Vòng dòng thực với LCL và khử hài: cắt 548 Hz, PM 48°, GM 11,9 dB; cộng hưởng LCL đã được R_d dập, hệ ổn định."
 
 **Slide 11 – Tổng hợp PI áp**
 👉 Bảng, ô 4,5 Hz; Bode bên phải.

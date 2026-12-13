@@ -86,12 +86,10 @@
 🗣 "Theo công thức PR mở rộng thầy cho, nhóm cộng thêm các khâu cộng hưởng ở bậc 3, 5, 7 với K_ir,k = K_ir/k, tức 237, 142 và 101. Chỉ giữ các bậc nằm dưới tần số cắt để không làm mất ổn định vòng dòng."
 
 **Slide 10 – Kiểm tra mạch vòng dòng điện** ⭐
-👉 Đường xanh.
-🗣 "Đường xanh là vòng hở dùng để thiết kế: PR với mô hình lọc L và trễ 1,5Ts; cắt 0 dB đúng 500 Hz, PM = 60°, GM = 16,6 dB."
-👉 Đường cam.
-🗣 "Đường cam là vòng hở thực: PR cộng bộ khử hài, với mạch LCL đầy đủ. Ba đỉnh ở 150, 250, 350 Hz là các khâu khử hài; tại 50 Hz biên độ khoảng 63 dB nên dòng bám được dòng đặt hình sin."
+👉 Đường Bode.
+🗣 "Đây là vòng hở thực của vòng dòng: PR cộng bộ khử hài, với mạch LCL đầy đủ và trễ 1,5Ts. Ba đỉnh ở 150, 250, 350 Hz là các khâu khử hài; tại 50 Hz biên độ khoảng 63 dB nên dòng bám được dòng đặt hình sin."
 👉 Chấm xanh lá và vạch đỏ.
-🗣 "Tần số cắt dịch nhẹ lên 548 Hz, PM còn 48°, GM 11,9 dB tại 2,9 kHz. Cộng hưởng LCL ở 4,8 kHz đã được điện trở damping dập, nằm dưới −10 dB, nên hệ vẫn ổn định với dự trữ đủ lớn."
+🗣 "Tần số cắt 548 Hz, PM 48°, GM 11,9 dB tại 2,9 kHz. Cộng hưởng LCL ở 4,8 kHz đã được điện trở damping dập, nằm dưới −10 dB, nên hệ vẫn ổn định với dự trữ đủ lớn."
 
 **Slide 11 – Tổng hợp bộ điều chỉnh điện áp PI**
 👉 Công thức gán cực.

@@ -69,8 +69,8 @@
 🗣 "Dùng phương pháp tần số cắt – dự trữ pha, có tính trễ 1,5T_s. Theo hướng dẫn của thầy, chọn f_c = 500 Hz, khoảng một phần mười tần số cộng hưởng, PM 60°, được K_pr = 4,49, K_ir = 710. Thêm khâu cộng hưởng bậc 3, 5, 7 với K_ir chia k: 237, 142, 101."
 
 **Slide 10 – Kiểm tra mạch vòng dòng điện** ⭐
-👉 Đường xanh, rồi đường cam.
-🗣 "Đường xanh là mô hình thiết kế: cắt đúng 500 Hz, PM 60°. Đường cam là vòng thực với LCL đầy đủ và khử hài: cắt 548 Hz, PM 48°, GM 11,9 dB. Đỉnh cộng hưởng 4,8 kHz đã được damping dập dưới −10 dB, nên hệ vẫn ổn định."
+👉 Đường Bode.
+🗣 "Vòng hở thực của vòng dòng: PR cộng khử hài 3, 5, 7, với mạch lọc LCL đầy đủ và trễ 1,5Ts. Cắt 0 dB ở 548 Hz, PM 48°, GM 11,9 dB. Đỉnh cộng hưởng 4,8 kHz đã được damping dập dưới −10 dB, nên hệ vẫn ổn định."
 
 **Slide 11 – Tổng hợp bộ điều chỉnh điện áp PI**
 👉 Bảng, ô đỏ và dòng xanh.
