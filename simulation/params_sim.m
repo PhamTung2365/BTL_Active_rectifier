@@ -44,14 +44,14 @@ fc_i = 500;  wc_i = 2*pi*fc_i;  PM_i = 60;
 Gc   = exp(-1j*wc_i*Td)/(1j*wc_i*L + rL);
 Ac   = PM_i - (angle(Gc)*180/pi + 180);
 Kp_i = cosd(Ac)/abs(Gc);                              % 4.49
-Kr_i = tand(-Ac)*Kp_i*(wc_i^2 - w0^2)/wc_i;           % 4461 (Kir = Kr_i/(2 wrc) = 710)
-wrc  = pi;                                            % PR khong ly tuong
+Kr_i = tand(-Ac)*Kp_i*(wc_i^2 - w0^2)/wc_i;           % 4461
+wrc  = 0;                                             % PR LY TUONG: G = Kp + Kr s/(s^2 + w0^2)
 % Bo khu hai (PR mo rong theo bai giang): PR(s) + sum_k K_ir,k s/(s^2 + (k w1)^2), thuc te K_ir,k = K_ir/k
-% Dang khong ly tuong nhu PR: G_k = 2 K_ir,k wrc s/(s^2 + 2 wrc s + (k w0)^2); giu bac le duoi f_c: k = 3, 5, 7
-% K_ir,k = 237/142/101: PM 48,1 deg, GM 12,3 dB (LCL + tre 1,5Ts) - design/hc_design.m
+% Dang ly tuong nhu PR: G_k = (Kr/k) s/(s^2 + (k w0)^2); giu bac le duoi f_c: k = 3, 5, 7
+% Kr/k = 1487/892/637 (design/bode_lcl.m, design/digital_v9.m: du tru on dinh voi LCL + tre 1,5Ts)
 sw_hc  = 1;  H_hc = [3 5 7];
 sw_pre = 1;                                           % ban so: nap truoc PR bang -e_n khi cho phep PWM
-K_hc   = (Kr_i/(2*wrc))./H_hc;
+Kr_hc  = Kr_i./H_hc;                                  % he so cong huong khu hai Kr/k
 
 %% 4. Vong dien ap - PI gan cuc (bai giang Control of DC_AC tr. 26-27) - muc 3.5
 %  Doi tuong: khau tich phan G_v(s) = V_g/(C V_dc s), V_g = E/2 (i_s* = I.sin(theta), I la bien do)
@@ -98,11 +98,13 @@ F_b    = 100;                   % Hz  - tan so
 % vong ap (PI, Notch neu bat) chay moi Tv = 1 ms (= 20 Ts, CPU timer / dem ngat)
 Tv = 1e-3;
 % Moi khau deu roi rac hoa bang Tustin s = 2/T (z-1)/(z+1): PI ap (Tv), PR, khu hai, SOGI, PI PLL, NCO (Ts)
+% PR va khu hai ly tuong: Tustin co hieu chinh truoc (prewarp) tai tan so cong huong -> cuc nam dung tai e^(+-j k w0 Ts)
 opt_t = c2dOptions('Method', 'tustin');
-[num_PR, den_PR] = tfdata(c2d(tf(num_PRc, den_PRc), Ts, opt_t), 'v');
+[num_PR, den_PR] = tfdata(c2d(tf(num_PRc, den_PRc), Ts, c2dOptions('Method', 'tustin', 'PrewarpFrequency', w0)), 'v');
 num_HC = zeros(3, 3);  den_HC = zeros(3, 3);
 for jh = 1:numel(H_hc)
-    [nh, dh] = tfdata(c2d(tf([2*K_hc(jh)*wrc 0], [1 2*wrc (H_hc(jh)*w0)^2]), Ts, opt_t), 'v');
+    [nh, dh] = tfdata(c2d(tf([Kr_hc(jh) 0], [1 2*wrc (H_hc(jh)*w0)^2]), Ts, ...
+                          c2dOptions('Method', 'tustin', 'PrewarpFrequency', H_hc(jh)*w0)), 'v');
     num_HC(jh, :) = nh;  den_HC(jh, :) = dh;
 end
 [num_N,  den_N ] = tfdata(c2d(tf(num_Nc, den_Nc), Tv, opt_t), 'v');

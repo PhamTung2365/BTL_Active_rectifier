@@ -1,0 +1,33 @@
+THU NGHIEM THEO CONG THUC CUA THAY: C = 1800 uF, PR ly tuong (w_rc = 0), PI gan cuc xi = 0,707, fn = 4,5 Hz - 2026-12-14 08:53
+
+=== tai ===  C = 1800 uF, Kp_v = 0.1850, Ki_v = 3.700, w_rc = 1e-09, mo phong 129 s
+Khoi dong: |i_s|max = 20.10 A
+[50%] Vdc = 399.95 V, gon pp = 4.60 V (1.15 %), I1 = 6.48 A, P = 1008 W, PF = 0.9988, TDD = 1.79 %, H3/H5/H7 = 1.60/0.03/0.02 %, IEEE 1547: 1
+[100%] Vdc = 400.02 V, gon pp = 8.97 V (2.24 %), I1 = 12.95 A, P = 2013 W, PF = 0.9989, TDD = 3.36 %, H3/H5/H7 = 3.20/0.07/0.03 %, IEEE 1547: 1
+[nghich luu] Vdc = 399.96 V, gon pp = 9.01 V (2.25 %), I1 = 12.78 A, P = -1987 W, PF = -0.9989, TDD = 3.23 %, H3/H5/H7 = 3.18/0.04/0.02 %, IEEE 1547: 1
+50->100 %: lech u_dc lon nhat -20.6 V (5.1 %), ve +/-1 % sau 128 ms, I_m* trong [6.45, 14.52] A, |i_s|max = 13.95 A
+100->50 %: lech u_dc lon nhat +21.3 V (5.3 %), ve +/-1 % sau NaN ms, I_m* trong [5.10, 13.23] A, |i_s|max = 12.11 A
+nghich luu: lech u_dc lon nhat +72.0 V (18.0 %), ve +/-1 % sau 231 ms, I_m* trong [-20.00, 6.47] A, |i_s|max = 19.62 A
+
+=== hai ===  C = 1800 uF, Kp_v = 0.1850, Ki_v = 3.700, w_rc = 1e-09, mo phong 89 s
+Khoi dong: |i_s|max = 20.99 A
+[50%] Vdc = 399.95 V, gon pp = 4.34 V (1.08 %), I1 = 6.48 A, P = 1008 W, PF = 0.9960, TDD = 1.86 %, H3/H5/H7 = 1.63/0.09/0.03 %, IEEE 1547: 1
+[100%] Vdc = 400.02 V, gon pp = 8.51 V (2.13 %), I1 = 12.95 A, P = 2013 W, PF = 0.9963, TDD = 3.28 %, H3/H5/H7 = 3.22/0.20/0.05 %, IEEE 1547: 1
+50->100 %: lech u_dc lon nhat -20.7 V (5.2 %), ve +/-1 % sau 128 ms, I_m* trong [6.47, 14.51] A, |i_s|max = 14.09 A
+100->50 %: lech u_dc lon nhat +21.3 V (5.3 %), ve +/-1 % sau 126 ms, I_m* trong [5.14, 13.22] A, |i_s|max = 12.41 A
+
+=== volt ===  C = 1800 uF, Kp_v = 0.1850, Ki_v = 3.700, w_rc = 1e-09, mo phong 92 s
+Khoi dong: |i_s|max = 20.10 A
+[220 V] Vdc = 400.27 V, gon pp = 9.50 V (2.37 %), I1 = 12.93 A, P = 2010 W, PF = 0.9989, TDD = 3.34 %, H3/H5/H7 = 3.18/0.04/0.06 %, IEEE 1547: 1
+[242 V] Vdc = 400.00 V, gon pp = 8.93 V (2.23 %), I1 = 11.76 A, P = 2012 W, PF = 0.9987, TDD = 3.29 %, H3/H5/H7 = 3.21/0.06/0.02 %, IEEE 1547: 1
+[198 V] Vdc = 400.01 V, gon pp = 8.94 V (2.23 %), I1 = 14.40 A, P = 2015 W, PF = 0.9991, TDD = 3.26 %, H3/H5/H7 = 3.19/0.05/0.02 %, IEEE 1547: 1
+220->242 V: lech u_dc lon nhat +5.0 V (1.3 %), ve +/-1 % sau 34 ms, I_m* trong [10.83, 13.65] A, |i_s|max = 14.56 A
+242->198 V: lech u_dc lon nhat -9.3 V (2.3 %), ve +/-1 % sau 86 ms, I_m* trong [11.75, 15.57] A, |i_s|max = 15.15 A
+
+=== freq ===  C = 1800 uF, Kp_v = 0.1850, Ki_v = 3.700, w_rc = 1e-09, mo phong 119 s
+Khoi dong: |i_s|max = 20.10 A
+[50 Hz] Vdc = 400.27 V, gon pp = 9.50 V (2.37 %), I1 = 12.93 A, P = 2010 W, PF = 0.9989, TDD = 3.34 %, H3/H5/H7 = 3.18/0.04/0.06 %, IEEE 1547: 1
+[50.5 Hz] Vdc = 400.00 V, gon pp = 8.84 V (2.21 %), I1 = 12.96 A, P = 2013 W, PF = 0.9981, TDD = 3.49 %, H3/H5/H7 = 3.35/0.08/0.21 %, IEEE 1547: 1
+[49.5 Hz] Vdc = 400.00 V, gon pp = 9.01 V (2.25 %), I1 = 12.94 A, P = 2013 W, PF = 0.9994, TDD = 3.29 %, H3/H5/H7 = 3.07/0.15/0.26 %, IEEE 1547: 1
+50->50,5 Hz: lech u_dc lon nhat -0.1 V (0.0 %), ve +/-1 % sau 0 ms, I_m* trong [12.14, 13.80] A, |i_s|max = 13.22 A
+50,5->49,5 Hz: lech u_dc lon nhat +2.8 V (0.7 %), ve +/-1 % sau 0 ms, I_m* trong [12.09, 13.79] A, |i_s|max = 13.22 A

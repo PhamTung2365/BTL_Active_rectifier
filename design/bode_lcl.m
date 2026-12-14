@@ -5,10 +5,10 @@ here = fileparts(mfilename('fullpath'));
 run(fullfile(here, '..', 'simulation', 'params_sim.m'));
 fig = fullfile(here, 'figures');
 s = tf('s');
-Gpr  = tf(num_PRc, den_PRc);                                   % PR khong ly tuong (wrc = pi)
+Gpr  = tf(num_PRc, den_PRc);                                   % PR ly tuong (wrc = 0)
 Ghc  = 0;
 for j = 1:numel(H_hc)
-    Ghc = Ghc + tf([2*K_hc(j)*wrc 0], [1 2*wrc (H_hc(j)*w0)^2]);   % khu hai: K_ir/k
+    Ghc = Ghc + tf([Kr_hc(j) 0], [1 2*wrc (H_hc(j)*w0)^2]);   % khu hai ly tuong: Kr/k
 end
 GL   = 1/(L*s + rL);                                           % mo hinh loc L (thiet ke)
 Zc   = Rd + 1/(Cf*s);

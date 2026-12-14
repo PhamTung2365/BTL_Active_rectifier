@@ -10,6 +10,7 @@ M = []; P = [];
 for j = 1:numel(sys)
     [m, p] = bode(sys{j}, w); m = 20*log10(squeeze(m)); p = squeeze(p);
     p = unwrap(p*pi/180)*180/pi; p = p - 360*round(p(1)/360);   % dua pha ve cung nhanh
+    if j == 1, p1 = p; else, p = p - 360*round((p - p1)/360); end   % duong sau: cung nhanh voi duong dau (cong huong ly tuong lam unwrap nhay)
     semilogx(a1, w/2/pi, m, 'Color', cols(j, :), 'LineWidth', 2.4); hold(a1, 'on');
     semilogx(a2, w/2/pi, p, 'Color', cols(j, :), 'LineWidth', 2.4); hold(a2, 'on');
     M = [M; m(:)]; P = [P; p(:)]; %#ok<AGROW>

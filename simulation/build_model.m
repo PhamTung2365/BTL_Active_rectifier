@@ -310,7 +310,7 @@ blk(cc, 'Sum HC', 'simulink/Math Operations/Sum', [230 120 245 180], 'Inputs', '
 blk(cc, 'sw_hc', 'simulink/Math Operations/Gain', [255 135 280 165], 'Gain', 'sw_hc');
 for j = 1:3
     blk(cc, sprintf('HC %d', j), 'simulink/Continuous/Transfer Fcn', [160 95+40*j 220 125+40*j], ...
-        'Numerator', sprintf('[2*K_hc(%d)*wrc 0]', j), 'Denominator', sprintf('[1 2*wrc (H_hc(%d)*w0)^2]', j));
+        'Numerator', sprintf('[Kr_hc(%d) 0]', j), 'Denominator', sprintf('[1 2*wrc (H_hc(%d)*w0)^2]', j));
     sl(cc, 'Sum', 1, sprintf('HC %d', j), 1); sl(cc, sprintf('HC %d', j), 1, 'Sum HC', j);
 end
 sl(cc, 'Sum HC', 1, 'sw_hc', 1); sl(cc, 'sw_hc', 1, 'Sum PR+HC', 2);

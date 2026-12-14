@@ -1,6 +1,6 @@
 %% KICH BAN TAN SO LUOI BIEN DONG +-1% (ban v9, mo hinh lien tuc AR_cont.slx)
 %  Tai 100% tu t = 0,2 s; tan so luoi nhay 50 -> 50,5 Hz tai t_f1 = 0,5 s, 50,5 -> 49,5 Hz tai t_f2 = 0,9 s (pha lien tuc)
-%  Bo dieu khien giu nguyen: PR + khu hai dat tai 50 Hz (w_rc = pi rad/s, tuc +-1%), SOGI-PLL bam tan so
+%  Bo dieu khien giu nguyen: PR + khu hai dat tai 50 Hz (PR ly tuong, w_rc = 0), SOGI-PLL bam tan so
 %  Ket qua: results_freq_v9.txt, figures/sim9c_freq_overview.png, figures/sim9c_freq_zoom.png
 %  Chay: matlab -batch "cd simulation; run_freq"
 function run_freq()
@@ -27,7 +27,7 @@ vf = movmean(S.vdc, round(0.01/Ts_log));
 
 fid = fopen(fullfile(here, 'results_freq_v9.txt'), 'w', 'n', 'UTF-8');
 p = @(varargin) fprintf(fid, varargin{:});
-p('KICH BAN TAN SO LUOI +-1%% (AR_cont, PR + khu hai dat tai 50 Hz, w_rc = pi) - %s, mo phong %.1f s\n', datestr(now, 'yyyy-mm-dd HH:MM'), tsim);
+p('KICH BAN TAN SO LUOI +-1%% (AR_cont, PR + khu hai dat tai 50 Hz, PR ly tuong) - %s, mo phong %.1f s\n', datestr(now, 'yyyy-mm-dd HH:MM'), tsim);
 p('Tai 100%% tu t = %.1f s; f: 50 -> %.1f Hz tai %.1f s -> %.1f Hz tai %.1f s\n', t_up, f_grid + df1, t_f1, f_grid + df1 + df2, t_f2);
 tw = [t_f1, t_f2, t_end];  fw = [f_grid, f_grid + df1, f_grid + df1 + df2];
 for j = 1:3

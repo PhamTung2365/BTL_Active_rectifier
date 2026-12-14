@@ -6,7 +6,7 @@ run(fullfile(here, '..', 'simulation', 'params_sim.m'));
 fig = fullfile(here, 'figures');
 s = tf('s');
 Giv  = 1/(L*s + rL);
-Gpr  = tf(num_PRc, den_PRc);                       % PR khong ly tuong (wrc = pi)
+Gpr  = tf(num_PRc, den_PRc);                       % PR ly tuong (wrc = 0)
 Gdt  = Giv*exp(-Td*s);
 opt = bodeoptions; opt.FreqUnits = 'Hz'; opt.Grid = 'on'; opt.PhaseWrapping = 'off';
 opt.Title.String = ''; opt.XLabel.String = 'Tần số'; opt.YLabel.String = {'Biên độ', 'Pha'};
